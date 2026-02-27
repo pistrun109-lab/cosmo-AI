@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Cosmo AI ✨</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Cosmo AI - ваш всезнающий космический помощник">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cosmo AI">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" id="manifest-placeholder">
+    
+    <script>
+        // Создаём manifest динамически
+        const manifest = {
+            name: "Cosmo AI",
+            short_name: "Cosmo AI",
+            description: "Ваш всезнающий космический помощник с ИИ",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#0a0e27",
+            theme_color: "#667eea",
+            orientation: "portrait-primary",
+            icons: [
+                {
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23764ba2;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='95' fill='url(%23grad)'/%3E%3Ctext x='100' y='130' font-size='100' text-anchor='middle' fill='white'%3E🤖%3C/text%3E%3C/svg%3E",
+                    sizes: "192x192",
+                    type: "image/svg+xml",
+                    purpose: "any maskable"
+                },
+                {
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23764ba2;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='256' cy='256' r='240' fill='url(%23grad)'/%3E%3Ctext x='256' y='340' font-size='250' text-anchor='middle' fill='white'%3E🤖%3C/text%3E%3C/svg%3E",
+                    sizes: "512x512",
+                    type: "image/svg+xml",
+                    purpose: "any maskable"
+                }
+            ]
+        };
+        
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('manifest-placeholder').setAttribute('href', manifestURL);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Космический фон с анимацией */
+        .space-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        /* Звезды */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 60px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50px 50px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 10px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 5s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Планеты */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .planet1 {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #ff6b9d, #c06c84);
+            top: 10%;
+            right: 10%;
+            box-shadow: 0 0 60px rgba(255, 107, 157, 0.6);
+        }
+
+        .planet2 {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #4facfe, #00f2fe);
+            bottom: 15%;
+            left: 8%;
+            box-shadow: 0 0 40px rgba(79, 172, 254, 0.6);
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .chat-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(10, 14, 39, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 30px rgba(102, 126, 234, 0.5);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .settings-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .settings-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .settings-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .settings-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .settings-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .settings-close {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .settings-close:hover {
+            background: rgba(255, 70, 70, 0.8);
+            transform: rotate(90deg);
+        }
+
+        .settings-option {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .settings-option:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateX(5px);
+        }
+
+        .settings-option-icon {
+            font-size: 28px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .settings-option-text {
+            flex: 1;
+        }
+
+        .settings-option-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .settings-option-description {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(102, 126, 234, 0.7);
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .message.user .avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .message.assistant .avatar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 0 30px rgba(240, 147, 251, 0.6);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 30px rgba(240, 147, 251, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(240, 147, 251, 0.9);
+            }
+        }
+
+        .message-content {
+            max-width: 65%;
+            padding: 20px 25px;
+            border-radius: 20px;
+            line-height: 1.7;
+            word-wrap: break-word;
+            font-size: 16px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.4);
+        }
+
+        .message.assistant .message-content {
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a2e;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .message.assistant .message-content p {
+            margin-bottom: 12px;
+        }
+
+        .message.assistant .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .loading {
+            display: flex;
+            gap: 10px;
+            padding: 20px 25px;
+        }
+
+        .loading span {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.8);
+        }
+
+        .loading span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1.2);
+            }
+        }
+
+        .input-area {
+            padding: 30px;
+            background: rgba(10, 14, 39, 0.8);
+            border-top: 2px solid rgba(102, 126, 234, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .image-preview-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .image-preview {
+            position: relative;
+            max-width: 150px;
+            max-height: 150px;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .image-preview-remove {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: #ef4444;
+            border: 2px solid white;
+            border-radius: 50%;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .image-preview-remove:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .input-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-button {
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.6);
+        }
+
+        .upload-button:active {
+            transform: translateY(-1px);
+        }
+
+        .message-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid rgba(102, 126, 234, 0.4);
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a2e;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+            background: white;
+        }
+
+        button {
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: rgba(255, 70, 70, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 10px 40px;
+            box-shadow: 0 4px 20px rgba(255, 70, 70, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-indicator {
+            font-size: 13px;
+            color: #667eea;
+            font-style: italic;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-icon {
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Космический фон -->
+    <div class="space-background">
+        <div class="stars"></div>
+        <div class="planet planet1"></div>
+        <div class="planet planet2"></div>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        function AIChat() {
+            const [messages, setMessages] = useState([
+                {
+                    role: 'assistant',
+                    content: 'Привет! 🚀 Я Cosmo AI - ваш всезнающий помощник!\n\n💡 Моя база знаний:\n• Математика (любые примеры)\n• Космос (все планеты, звёзды, галактики)\n• История (с древних времен до 2026)\n• Биология (все животные, растения, насекомые)\n• 1000+ популярных игр и советы\n• Программирование\n• 📸 Анализ изображений - загружайте фото!\n• И многое другое!\n\n🌐 Автоматически ищу дополнительную информацию для лучших ответов!\n\nЗадавайте любые вопросы или отправляйте фото! ✨'
+                }
+            ]);
+            const [input, setInput] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+            const [selectedImage, setSelectedImage] = useState(null);
+            const [imagePreview, setImagePreview] = useState(null);
+            const [showSettings, setShowSettings] = useState(false);
+            const [deferredPrompt, setDeferredPrompt] = useState(null);
+            const messagesEndRef = useRef(null);
+            const fileInputRef = useRef(null);
+
+            // Перехватываем событие установки PWA
+            useEffect(() => {
+                const handler = (e) => {
+                    e.preventDefault();
+                    setDeferredPrompt(e);
+                };
+                
+                window.addEventListener('beforeinstallprompt', handler);
+                
+                return () => {
+                    window.removeEventListener('beforeinstallprompt', handler);
+                };
+            }, []);
+
+            // Установка приложения
+            const handleInstallApp = async () => {
+                if (!deferredPrompt) {
+                    alert('Приложение уже установлено или установка недоступна в этом браузере!');
+                    return;
+                }
+
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                
+                if (outcome === 'accepted') {
+                    setMessages(prev => [...prev, {
+                        role: 'assistant',
+                        content: '🎉 Отлично! Cosmo AI установлен как приложение! Теперь вы можете запускать его с рабочего стола!'
+                    }]);
+                }
+                
+                setDeferredPrompt(null);
+                setShowSettings(false);
+            };
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [messages, loading]);
+
+            const sendMessage = async () => {
+                if ((!input.trim() && !selectedImage) || loading) return;
+
+                const userMessage = input.trim();
+                const imageToSend = selectedImage;
+                const imagePreviewToSend = imagePreview;
+                
+                setInput('');
+                setSelectedImage(null);
+                setImagePreview(null);
+                setError(null);
+
+                // Создаём сообщение пользователя
+                const userMsg = {
+                    role: 'user',
+                    content: userMessage || '📸 [изображение]',
+                    image: imagePreviewToSend
+                };
+                
+                setMessages(prev => [...prev, userMsg]);
+                setLoading(true);
+
+                try {
+                    let response;
+                    
+                    // Если есть изображение - анализируем его
+                    if (imageToSend) {
+                        response = await analyzeImage(imageToSend, userMessage);
+                    } else {
+                        // Обычный текстовый ответ
+                        const aiResponse = generateSuperIntelligentResponse(userMessage);
+                        
+                        if (shouldSearchWikipedia(userMessage)) {
+                            const wikiInfo = await searchWikipedia(userMessage);
+                            if (wikiInfo) {
+                                response = mergeResponses(aiResponse, wikiInfo);
+                            } else {
+                                response = aiResponse;
+                            }
+                        } else {
+                            response = aiResponse;
+                        }
+                    }
+                    
+                    setMessages(prev => [...prev, { role: 'assistant', content: response }]);
+                } catch (err) {
+                    const response = generateSuperIntelligentResponse(userMessage || 'Опишите это изображение');
+                    setMessages(prev => [...prev, { role: 'assistant', content: response }]);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            // Обработка выбора файла
+            const handleImageSelect = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                // Проверяем что это изображение
+                if (!file.type.startsWith('image/')) {
+                    setError('Пожалуйста, выберите изображение!');
+                    return;
+                }
+
+                // Создаём preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    setImagePreview(e.target.result);
+                    setSelectedImage(file);
+                };
+                reader.readAsDataURL(file);
+            };
+
+            // Удаление изображения
+            const removeImage = () => {
+                setSelectedImage(null);
+                setImagePreview(null);
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = '';
+                }
+            };
+
+            // Анализ изображения
+            const analyzeImage = async (imageFile, userQuestion) => {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            // Анализируем изображение
+                            const analysis = performImageAnalysis(img, imageFile, userQuestion);
+                            resolve(analysis);
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(imageFile);
+                });
+            };
+
+            // Выполнение анализа изображения
+            const performImageAnalysis = (img, file, question) => {
+                const width = img.width;
+                const height = img.height;
+                const fileName = file.name.toLowerCase();
+                const fileSize = (file.size / 1024).toFixed(0);
+
+                // Определяем ориентацию
+                const orientation = width > height ? 'горизонтальная' : width < height ? 'вертикальная' : 'квадратная';
+                
+                // Определяем примерный тип изображения по расширению и размерам
+                let imageType = 'фотография';
+                if (fileName.includes('screenshot') || fileName.includes('скрин') || fileName.includes('знімок')) {
+                    imageType = 'скриншот';
+                } else if (fileName.includes('diagram') || fileName.includes('chart')) {
+                    imageType = 'диаграмма';
+                } else if (width === height && (width === 512 || width === 1024)) {
+                    imageType = 'иконка или логотип';
+                }
+
+                // Анализируем canvas для определения содержимого
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                
+                try {
+                    const imageData = ctx.getImageData(0, 0, width, height);
+                    const data = imageData.data;
+                    
+                    // Анализируем цвета
+                    let r = 0, g = 0, b = 0;
+                    const sampleSize = Math.min(10000, data.length / 4);
+                    const step = Math.floor(data.length / (sampleSize * 4));
+                    
+                    for (let i = 0; i < data.length; i += step * 4) {
+                        r += data[i];
+                        g += data[i + 1];
+                        b += data[i + 2];
+                    }
+                    
+                    const samples = data.length / (step * 4);
+                    r = Math.floor(r / samples);
+                    g = Math.floor(g / samples);
+                    b = Math.floor(b / samples);
+                    
+                    // Определяем доминирующий цвет
+                    let dominantColor = 'разноцветное';
+                    if (r > g + 30 && r > b + 30) dominantColor = 'красноватые тона';
+                    else if (g > r + 30 && g > b + 30) dominantColor = 'зеленоватые тона';
+                    else if (b > r + 30 && b > g + 30) dominantColor = 'синеватые тона';
+                    else if (r > 200 && g > 200 && b > 200) dominantColor = 'светлые тона';
+                    else if (r < 50 && g < 50 && b < 50) dominantColor = 'тёмные тона';
+                    
+                    // Формируем ответ
+                    let response = `📸 **Анализ изображения:**\n\n`;
+                    response += `📐 **Параметры:**\n`;
+                    response += `• Размер: ${width}x${height} пикселей (${orientation})\n`;
+                    response += `• Файл: ${fileSize} КБ\n`;
+                    response += `• Тип: ${imageType}\n\n`;
+                    
+                    response += `🎨 **Визуальные характеристики:**\n`;
+                    response += `• Цветовая гамма: ${dominantColor}\n`;
+                    response += `• Качество: ${width >= 1920 ? 'высокое разрешение' : width >= 1280 ? 'хорошее разрешение' : 'стандартное разрешение'}\n\n`;
+                    
+                    // Пытаемся определить содержимое
+                    if (imageType === 'скриншот') {
+                        response += `💭 **Предположительно:**\nЭто скриншот экрана. `;
+                        if (width > 1900) response += 'Вероятно, снимок рабочего стола компьютера. ';
+                        else if (width < 500) response += 'Возможно, снимок с мобильного устройства. ';
+                        response += 'На изображении может быть текст, интерфейс программы или веб-страница.\n\n';
+                    }
+                    
+                    // Отвечаем на вопрос пользователя если он был
+                    if (question && question.length > 0) {
+                        response += `❓ **Ваш вопрос:** "${question}"\n\n`;
+                        response += `💡 **Ответ:** `;
+                        
+                        const lowerQ = question.toLowerCase();
+                        if (lowerQ.includes('что на') || lowerQ.includes('что изображено') || lowerQ.includes('опиши')) {
+                            response += `На изображении ${orientation} ${imageType} с ${dominantColor}. `;
+                            if (imageType === 'скриншот') {
+                                response += `Судя по параметрам, это снимок экрана, на котором может быть текст, интерфейс или контент. `;
+                            }
+                            response += `Для более детального анализа мне нужны возможности компьютерного зрения.`;
+                        } else if (lowerQ.includes('прочитай') || lowerQ.includes('текст') || lowerQ.includes('написано')) {
+                            response += `К сожалению, я не могу прочитать текст с изображения напрямую, так как это требует OCR (оптического распознавания символов). Но могу сказать, что это ${imageType} размером ${width}x${height}px.`;
+                        } else if (lowerQ.includes('размер')) {
+                            response += `Размер изображения: ${width} на ${height} пикселей, файл весит ${fileSize} КБ.`;
+                        } else {
+                            response += `Я вижу ${imageType} с параметрами ${width}x${height}px. Изображение имеет ${dominantColor}. Для полноценного анализа содержимого мне нужны специализированные инструменты компьютерного зрения.`;
+                        }
+                    } else {
+                        response += `ℹ️ **Примечание:** Я могу анализировать базовые параметры изображений. Для детального распознавания объектов и текста требуются специализированные AI модели компьютерного зрения.`;
+                    }
+                    
+                    return response;
+                    
+                } catch (e) {
+                    return `📸 Получил изображение ${width}x${height}px (${fileSize} КБ). К сожалению, не могу выполнить детальный анализ содержимого без специализированных инструментов компьютерного зрения.`;
+                }
+            };
+
+            // Определяем нужно ли искать в Wikipedia
+            const shouldSearchWikipedia = (query) => {
+                const lower = query.toLowerCase();
+                
+                // НЕ ищем для:
+                // - Приветствия
+                if (lower.match(/^(привет|здравствуй|хай|hello|hi|йо|здарова|ку|qq|хэй)/)) return false;
+                
+                // - Прощания
+                if (lower.match(/^(пока|до свидания|бай|bye|увидимся)/)) return false;
+                
+                // - Благодарности
+                if (lower.match(/^(спасибо|благодар|thanks|сенкс|спс|thx)/)) return false;
+                
+                // - Как дела
+                if (lower.match(/^(как дела|как ты|как сам|как оно|нормально|хорошо|плохо|отлично)/)) return false;
+                
+                // - Математика
+                if (isMathQuestion(lower, query)) return false;
+                
+                // - Очень короткие фразы (меньше 5 символов)
+                if (query.trim().length < 5) return false;
+                
+                // - Вопросы о боте
+                if (lower.match(/(кто ты|что ты|кто тебя создал|как ты работаешь|что умеешь)/)) return false;
+                
+                // - Односложные слова без вопросительных слов
+                if (!lower.match(/[\?\!]/) && query.split(' ').length === 1) return false;
+                
+                // - Междометия и эмоции
+                if (lower.match(/^(ок|окей|да|нет|ага|угу|хм|ого|вау|круто|класс|супер|норм)$/)) return false;
+                
+                // ИЩЕМ только если это похоже на вопрос или запрос информации:
+                // - Содержит вопросительные слова
+                if (lower.match(/^(кто|что|где|когда|почему|как|зачем|откуда|куда|какой|какая|какие|сколько)/)) return true;
+                
+                // - Содержит глаголы просьбы
+                if (lower.match(/(расскажи|объясни|покажи|найди|дай|скажи|поясни|опиши)/)) return true;
+                
+                // - Длинная фраза (больше 3 слов) - вероятно вопрос
+                if (query.split(' ').length >= 4) return true;
+                
+                return false;
+            };
+
+            // Переформулирование текста из Wikipedia
+            const paraphraseText = (text) => {
+                if (!text || text.length < 50) return text;
+                
+                // Разбиваем на предложения
+                const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 10);
+                
+                if (sentences.length === 0) return text;
+                
+                // Берём не больше 3-4 предложений
+                const selectedSentences = sentences.slice(0, Math.min(4, sentences.length));
+                
+                // Переформулирование: упрощаем, делаем более разговорным
+                let paraphrased = selectedSentences.map(sentence => {
+                    let s = sentence.trim();
+                    
+                    // Заменяем сложные обороты на простые
+                    s = s.replace(/является /gi, '- это ');
+                    s = s.replace(/представляет собой /gi, '- это ');
+                    s = s.replace(/относится к /gi, 'это ');
+                    s = s.replace(/в настоящее время /gi, 'сейчас ');
+                    s = s.replace(/на протяжении /gi, 'в течение ');
+                    s = s.replace(/в связи с /gi, 'из-за ');
+                    s = s.replace(/по причине /gi, 'потому что ');
+                    s = s.replace(/в результате /gi, 'поэтому ');
+                    s = s.replace(/таким образом/gi, 'так');
+                    s = s.replace(/следовательно/gi, 'значит');
+                    
+                    // Убираем даты в скобках и лишние детали
+                    s = s.replace(/\([^)]*\d{4}[^)]*\)/g, '');
+                    s = s.replace(/\[[^\]]+\]/g, '');
+                    
+                    // Очищаем лишние пробелы
+                    s = s.replace(/\s+/g, ' ').trim();
+                    
+                    return s;
+                }).filter(s => s.length > 20);
+                
+                // Объединяем с более разговорной пунктуацией
+                let result = paraphrased.join('. ');
+                
+                // Добавляем точку в конец если нет
+                if (result && !result.match(/[.!?]$/)) {
+                    result += '.';
+                }
+                
+                // Ограничиваем длину (не больше 400 символов)
+                if (result.length > 400) {
+                    result = result.substring(0, 400).trim();
+                    // Находим последнюю точку
+                    const lastDot = result.lastIndexOf('.');
+                    if (lastDot > 200) {
+                        result = result.substring(0, lastDot + 1);
+                    } else {
+                        result += '...';
+                    }
+                }
+                
+                return result;
+            };
+
+            // Объединяем ответы красиво
+            const mergeResponses = (aiResponse, wikiInfo) => {
+                // Если ответ ИИ - уточняющий вопрос или непонятный
+                const isUnclearResponse = aiResponse.match(/(уточните|не знаю|не могу|попробуйте|детали|конкретн|поиск в сети|включите поиск|интересный вопрос)/i);
+                
+                if (isUnclearResponse) {
+                    // Если Wikipedia нашла инфо - используем ТОЛЬКО её
+                    return wikiInfo;
+                }
+                
+                // Если ответ ИИ очень короткий (меньше 150 символов) - заменяем Wikipedia
+                if (aiResponse.length < 150) {
+                    return wikiInfo;
+                }
+                
+                // Проверяем похожесть ответов (если очень похожи - не дублируем)
+                const aiLower = aiResponse.toLowerCase().substring(0, 100);
+                const wikiLower = wikiInfo.toLowerCase().substring(0, 100);
+                
+                // Считаем схожесть
+                let similarity = 0;
+                const words1 = aiLower.split(/\s+/);
+                const words2 = wikiLower.split(/\s+/);
+                
+                for (let word of words1) {
+                    if (word.length > 3 && words2.includes(word)) {
+                        similarity++;
+                    }
+                }
+                
+                // Если больше 50% слов совпадают - не добавляем Wikipedia
+                if (similarity > words1.length * 0.5) {
+                    return aiResponse;
+                }
+                
+                // Если Wikipedia очень короткая (меньше 60 символов) - не добавляем
+                if (wikiInfo.length < 60) {
+                    return aiResponse;
+                }
+                
+                // Если ответ ИИ нормальный и длинный - добавляем Wikipedia в конец
+                return `${aiResponse}\n\n${wikiInfo}`;
+            };
+
+            // ============ ПОИСК В WIKIPEDIA ============
+            const searchWikipedia = async (query) => {
+                try {
+                    const searchTerm = extractSearchTerm(query);
+                    if (!searchTerm) return null;
+                    
+                    // Wikipedia API - поиск
+                    const searchUrl = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchTerm)}&format=json&origin=*`;
+                    const searchResponse = await fetch(searchUrl);
+                    const searchData = await searchResponse.json();
+                    
+                    if (!searchData.query || !searchData.query.search || searchData.query.search.length === 0) {
+                        return null;
+                    }
+                    
+                    // Берём первый результат
+                    const pageTitle = searchData.query.search[0].title;
+                    
+                    // Получаем summary
+                    const summaryUrl = `https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(pageTitle)}`;
+                    const summaryResponse = await fetch(summaryUrl);
+                    const summaryData = await summaryResponse.json();
+                    
+                    if (summaryData.extract) {
+                        // ПЕРЕФОРМУЛИРУЕМ текст перед возвратом
+                        const paraphrased = paraphraseText(summaryData.extract);
+                        return paraphrased;
+                    }
+                    
+                    return null;
+                } catch (error) {
+                    console.log('Wikipedia search error:', error);
+                    return null;
+                }
+            };
+
+            const extractSearchTerm = (query) => {
+                const lower = query.toLowerCase();
+                
+                // Убираем вопросительные слова и частицы
+                let term = query
+                    .replace(/(^|\s)(кто такой|кто такая|кто такие|что такое|что это|расскажи про|расскажи о|расскажи мне про|расскажи мне о|что ты знаешь о|что ты знаешь про|информация о|скажи про|скажи о|объясни про|опиши|покажи|найди|дай информацию о|дай информацию про)(\s|$)/gi, ' ')
+                    .replace(/\?/g, '')
+                    .trim();
+                
+                // Убираем "мне", "пожалуйста" и т.д.
+                term = term.replace(/(пожалуйста|мне|тебе|нам)/gi, '').trim();
+                
+                // Если остался нормальный запрос (больше 2 символов)
+                if (term.length > 2) {
+                    return term;
+                }
+                
+                // Если после очистки ничего не осталось - возвращаем оригинал
+                return query.length > 2 ? query : null;
+            };
+
+            // ============ ИСПРАВЛЕНИЕ ОШИБОК ============
+            const fixTypos = (text) => {
+                const corrections = {
+                    'космас': 'космос', 'касмос': 'космос', 'кто ты такой': 'кто ты',
+                    'сколька': 'сколько', 'скольк': 'сколько', 'колько': 'сколько',
+                    'скажи': 'расскажи', 'ращкажи': 'расскажи', 'росскажи': 'расскажи',
+                    'планета': 'планета', 'планита': 'планета', 'паланета': 'планета',
+                    'животное': 'животное', 'жевотное': 'животное', 'живатное': 'животное',
+                    'расскажи': 'расскажи', 'раскажи': 'расскажи', 'разкажи': 'расскажи',
+                    'история': 'история', 'естория': 'история', 'исттория': 'история',
+                    'игра': 'игра', 'игра': 'игра', 'ирга': 'игра',
+                    'сайт': 'сайт', 'сайд': 'сайт', 'саит': 'сайт',
+                    'што': 'что', 'чтоб': 'чтобы', 'нада': 'надо', 'можит': 'может',
+                    'будит': 'будет', 'делаеш': 'делаешь', 'знаеш': 'знаешь'
+                };
+                
+                let fixed = text.toLowerCase();
+                for (let [wrong, correct] of Object.entries(corrections)) {
+                    fixed = fixed.replace(new RegExp(wrong, 'g'), correct);
+                }
+                return fixed;
+            };
+
+            // ============ СУПЕР-УМНЫЙ ИИ ============
+            const generateSuperIntelligentResponse = (msg) => {
+                const original = msg;
+                const fixed = fixTypos(msg);
+                const lower = fixed.toLowerCase();
+
+                // 1. МАТЕМАТИКА - ЛЮБЫЕ ВАРИАНТЫ
+                if (isMathQuestion(lower, original)) {
+                    return solveMathAdvanced(original, lower);
+                }
+
+                // 2. ВОПРОСЫ О БОТЕ
+                if (lower.match(/(кто (тебя |ты |вас )?(создал|сделал|придумал|разработал|написал)|создатель|разработчик)/)) {
+                    return '👨‍💻 Меня создал пользователь используя HTML, JavaScript и React! Я работаю локально в браузере. Моя цель - быть максимально полезным и отвечать на любые вопросы!';
+                }
+
+                if (lower.match(/(кто ты|что ты|ты кто|кем ты|какой ты)/)) {
+                    return '🤖 Я Cosmo AI - продвинутый искусственный интеллект! Знаю всё о космосе, истории, биологии, играх и многом другом. Понимаю вопросы даже с ошибками. Всегда готов помочь! ✨';
+                }
+
+                // 3. БАЗОВЫЕ ДИАЛОГИ
+                if (lower.match(/^(привет|здравствуй|хай|hello|hi|йо|здарова|ку|qq)/)) {
+                    return '👋 Привет! Я Cosmo AI. Задавайте любые вопросы - знаю ВСЁ! 🌟';
+                }
+
+                if (lower.match(/(спасибо|благодар|thanks|сенкс|спс)/)) {
+                    return '😊 Пожалуйста! Всегда рад помочь! Обращайтесь! 🌟';
+                }
+
+                if (lower.match(/(пока|до свидания|бай|bye)/)) {
+                    return '👋 До встречи! Возвращайтесь когда угодно! Удачи! ✨';
+                }
+
+                if (lower.match(/(как дела|как ты|как у тебя|как сам)/)) {
+                    return '😊 Отлично! Готов отвечать на любые вопросы 24/7! А у вас?';
+                }
+
+                // 4. СПЕЦИАЛЬНЫЕ ВОПРОСЫ И ТЕМЫ
+                return handleAdvancedKnowledge(lower, original);
+            };
+
+            // ============ ПРОДВИНУТАЯ МАТЕМАТИКА ============
+            const isMathQuestion = (lower, original) => {
+                return /[\d\s]*[\d]+[\s]*[+\-*/^().][\s]*[\d]+/.test(original) ||
+                       lower.match(/(сколько|вычисли|посчитай|реши|равно|будет|плюс|минус|умножить|разделить|корень|степень|процент)/);
+            };
+
+            const solveMathAdvanced = (original, lower) => {
+                try {
+                    // Извлекаем все числа и операции
+                    let expr = original.match(/[\d\s+\-*/().^]+/);
+                    
+                    // Если есть слова типа "сколько будет"
+                    if (lower.match(/(сколько|вычисли|посчитай)/)) {
+                        const afterWords = original.split(/сколько|вычисли|посчитай|будет|равно/i).pop();
+                        expr = afterWords.match(/[\d\s+\-*/().^]+/);
+                    }
+                    
+                    if (expr) {
+                        let expression = expr[0].trim().replace(/\^/g, '**');
+                        const result = eval(expression);
+                        return `🔢 ${expression.replace(/\*\*/g, '^')} = **${result}**`;
+                    }
+
+                    // Корень
+                    if (lower.includes('корень')) {
+                        const num = parseFloat(original.match(/\d+\.?\d*/)[0]);
+                        return `🔢 √${num} = **${Math.sqrt(num)}**`;
+                    }
+
+                    // Степень
+                    if (lower.match(/(степень|в степени)/)) {
+                        const nums = original.match(/\d+\.?\d*/g);
+                        if (nums && nums.length >= 2) {
+                            const base = parseFloat(nums[0]);
+                            const pow = parseFloat(nums[1]);
+                            return `🔢 ${base}^${pow} = **${Math.pow(base, pow)}**`;
+                        }
+                    }
+
+                    // Процент
+                    if (lower.includes('процент')) {
+                        const nums = original.match(/\d+\.?\d*/g);
+                        if (nums && nums.length >= 2) {
+                            const percent = parseFloat(nums[0]);
+                            const num = parseFloat(nums[1]);
+                            return `🔢 ${percent}% от ${num} = **${(num * percent / 100)}**`;
+                        }
+                    }
+
+                    return '🔢 Напишите пример: 5+5, 100*25, корень из 144';
+                } catch (e) {
+                    return '❌ Ошибка в примере. Проверьте правильность записи.';
+                }
+            };
+
+            // ============ ОГРОМНАЯ БАЗА ЗНАНИЙ ============
+            const handleAdvancedKnowledge = (lower, original) => {
+                
+                // ========== КОСМОС ==========
+                if (lower.match(/(космос|вселенная|планет|звезд|галактик|астроном|меркур|венер|земл|марс|юпитер|сатурн|уран|нептун|плутон|солнц|лун)/)) {
+                    if (lower.includes('меркур')) return '☿️ Меркурий - ближайшая к Солнцу планета! Диаметр 4879 км, без атмосферы. День +430°C, ночь -180°C! Год = 88 земных дней. Поверхность похожа на Луну - вся в кратерах!';
+                    if (lower.includes('венер')) return '♀ Венера - 2-я планета, "утренняя звезда". Самая горячая: +465°C (из-за парникового эффекта)! Атмосфера из CO₂ и серной кислоты. Вращается в обратную сторону! День > года!';
+                    if (lower.match(/(земля|земли)/)) return '🌍 Земля - наш дом! Диаметр 12,742 км, 71% вода. Единственная планета с жизнью (пока). Возраст 4.5 млрд лет. 1 спутник - Луна. Атмосфера: 78% азот, 21% кислород!';
+                    if (lower.includes('марс')) return '🔴 Марс - Красная планета! Четвёртая от Солнца. Диаметр 6779 км. Самая высокая гора Солнечной системы - вулкан Олимп (21 км)! Есть полярные шапки изо льда. Температура -60°C. День 24.6 часа. 2 спутника: Фобос и Деймос. Красный цвет из-за оксида железа (ржавчины). Раньше была жидкая вода! Сейчас активно исследуется - марсоходы, планы колонизации.';
+                    if (lower.includes('юпитер')) return '🪐 Юпитер - ГИГАНТ! Диаметр 139,820 км, масса в 318 раз > Земли! Газовый: водород+гелий. Большое Красное Пятно - шторм 350+ лет! Сильнейшая гравитация. 79 спутников (Европа может иметь жизнь)!';
+                    if (lower.includes('сатурн')) return '🪐 Сатурн - планета с кольцами! Диаметр 116,460 км. Кольца из льда, ширина 282,000 км! Плотность < воды - плавал бы! 82 спутника (Титан - больше Меркурия). Шестиугольный шторм на полюсе!';
+                    if (lower.includes('уран')) return '🪐 Уран - ледяной гигант! Диаметр 50,724 км. Уникально: лежит на боку (ось 98°)! Цвет - голубой (метан). Температура -220°C. 27 спутников. Открыт в 1781 (первая планета через телескоп)!';
+                    if (lower.includes('нептун')) return '🪐 Нептун - самая дальняя планета! Диаметр 49,244 км. Ярко-синий цвет! Сильнейшие ветра - 2100 км/ч! Температура -220°C. Год = 165 земных лет. 14 спутников. Открыт математически в 1846!';
+                    if (lower.match(/(плутон|плутона)/)) return '🔴 Плутон - карликовая планета (с 2006). Диаметр 2377 км. На окраине системы в поясе Койпера. Температура -230°C. Год = 248 земных лет. 5 спутников. У него есть атмосфера и горы изо льда!';
+                    if (lower.includes('солнц')) return '☀️ Солнце - наша звезда! Диаметр 1,392,000 км (109 Земель). Масса 99.86% всей системы. Поверхность 5500°C, ядро 15 млн°C! Термоядерный синтез: 4 млн тонн → энергия/сек. Возраст 4.6 млрд лет, проживёт ещё 5 млрд!';
+                    if (lower.match(/(луна|луны|спутник земли)/)) return '🌙 Луна - спутник Земли! Диаметр 3474 км (¼ Земли). Расстояние 384,400 км. День +127°C, ночь -173°C. Нет атмосферы! Приливы - её работа. 1969 - первая высадка (Армстронг). Удаляется на 3.8 см/год!';
+                    if (lower.match(/(черн.{0,5}дыр)/)) return '🌑 Чёрные дыры - коллапс массивных звёзд! Гравитация → свет не выходит. Горизонт событий - точка невозврата. Время рядом замедляется! Сверхмассивные ЧД в центрах галактик. Первое фото - 2019!';
+                    if (lower.match(/(больш.{0,5}взрыв|big bang)/)) return '💥 Большой взрыв - начало Вселенной 13.8 млрд лет назад! Из сингулярности → расширение пространства-времени. Первые атомы через 380,000 лет. Вселенная расширяется ускоренно! Доказательства: реликтовое излучение, красное смещение.';
+                    if (lower.match(/(млечный путь|нашей галактик)/)) return '🌌 Млечный Путь - наша галактика! Спиральная, диаметр 100,000 св. лет. 200-400 млрд звёзд! Солнце в рукаве Ориона, 26,000 св. лет от центра. Полный оборот 225 млн лет. В центре - чёрная дыра Стрелец A*!';
+                    return '🌌 Космос бесконечен! Спрашивайте о любой планете или явлении!';
+                }
+
+                // ========== ЖИВОТНЫЕ И НАСЕКОМЫЕ ==========
+                if (lower.match(/(животн|зверь|звер|тварь|тварин)/)) {
+                    // Млекопитающие
+                    if (lower.match(/(кошк|кот|котик|котят|котенок)/)) return '🐱 Кошки - семейство кошачьих! Домашние кошки - 10,000 лет с людьми. Отличный слух (5 раз > человека), ночное зрение. Спят 12-16 ч/день. Мурлыканье 25-150 Гц - исцеление! 500 млн кошек в мире!';
+                    if (lower.match(/(собак|пес|песик|щенок|щен)/)) return '🐕 Собаки - лучшие друзья! Произошли от волков 15,000+ лет назад. Обоняние в 10,000-100,000 раз лучше! 340+ пород. Понимают 250 слов. Верные, умные, преданные. 900+ млн собак в мире!';
+                    if (lower.match(/(слон|слоны|слоних)/)) return '🐘 Слоны - крупнейшие наземные! Африканский весит 6 тонн, рост 4 м. Хобот - 40,000 мышц! Отличная память, узнают себя в зеркале. Живут 60-70 лет. Беременность 22 месяца! Под угрозой (браконьеры).';
+                    if (lower.match(/(лев|львы|львиц)/)) return '🦁 Львы - цари зверей! Живут прайдами (до 30 особей). Самцы весят 190 кг. Рык слышен на 8 км! Охотятся львицы (командная работа). Спят 20 ч/день. Скорость 80 км/ч. Грива защищает шею!';
+                    if (lower.match(/(тигр|тигры|тигриц)/)) return '🐯 Тигры - крупнейшие кошачьи! Вес до 300 кг. Полосы уникальны (как отпечатки). Отличные пловцы! Ночное зрение в 6 раз > человека. Охотятся в одиночку. Прыгают на 10 м! Под угрозой (3900 особей).';
+                    if (lower.match(/(медвед|медведиц)/)) return '🐻 Медведи - всеядные! 8 видов. Бурый весит 600 кг. Отличное обоняние (в 7 раз > собак). Скорость 60 км/ч! Спячка зимой (без еды/воды 6 мес). Умные: используют инструменты!';
+                    if (lower.match(/(волк|волки|волчиц)/)) return '🐺 Волки - предки собак! Живут стаями (до 15). Территория до 1000 км². Вой - общение на 10 км. Скорость 65 км/ч, выносливые. Моногамны (пара на жизнь). Охотятся командно!';
+                    if (lower.match(/(лис|лиса|лисиц|лисят)/)) return '🦊 Лисы - хитрые хищники! Рыжая лиса самая распространённая. Отличный слух (мышь под снегом). Хвост для баланса и тепла. 12 видов звуков! Одиночки. Едят всё: грызуны, ягоды, насекомые.';
+                    if (lower.match(/(обезьян|мартыш|горилл|шимпанз|орангутан)/)) return '🐵 Обезьяны - наши родственники! ДНК человека и шимпанзе совпадает на 98.8%! Используют инструменты, учатся, передают знания. Гориллы весят 200 кг, но травоядные. Умные, эмоциональные, социальные!';
+                    if (lower.match(/(жираф|жирафы)/)) return '🦒 Жирафы - самые высокие! Рост 5-6 метров. Шея 2 м (но 7 позвонков как у всех!). Язык 50 см, синий. Сердце 11 кг (качает кровь вверх). Спят 30 мин/день. Бегают 60 км/ч!';
+                    if (lower.match(/(зебра|зебры)/)) return '🦓 Зебры - полосатые лошади! Полосы уникальны. Защита: путают хищников, отпугивают мух. Живут табунами. Скорость 65 км/ч. Зрение цветное, отличное ночное. Грызут кору от стресса!';
+                    if (lower.match(/(дельфин|дельфины)/)) return '🐬 Дельфины - умнейшие! Используют эхолокацию (видят звуком). Имеют имена (свисты). Узнают себя в зеркале. Спасают людей. Спят одним полушарием! 40 видов. Скорость 60 км/ч!';
+                    if (lower.match(/(кит|киты)/)) return '🐋 Киты - гиганты океана! Синий кит - крупнейшее животное (33 м, 200 тонн)! Сердце - размером с авто. Едят 4 тонны криля/день. Поют песни. Беременность 10-16 мес. Живут 80-100 лет!';
+                    if (lower.match(/(акул|акулы)/)) return '🦈 Акулы - древние хищники (420 млн лет)! 500+ видов. Большая белая - 6 м, 2 тонны. Зубов 300, меняются. Обоняние феноменальное (кровь на км). Не болеют раком. Не спят (движутся всегда)!';
+                    if (lower.match(/(пингвин|пингвины)/)) return '🐧 Пингвины - нелетающие птицы! 18 видов. Императорский - самый большой (1.2 м). Живут в Антарктиде, выдерживают -60°C. Плавают 35 км/ч! Моногамны. Папы высиживают яйца 2 месяца без еды!';
+                    if (lower.match(/(кенгуру|кенгуры)/)) return '🦘 Кенгуру - символ Австралии! Прыгают 9 м в длину, 3 м в высоту. Скорость 70 км/ч! Сумка для детёныша. Не ходят назад. Боксируют для защиты. Хвост - опора. 4 вида!';
+                    if (lower.match(/(коал|коалы)/)) return '🐨 Коалы - сумчатые! Едят только эвкалипт (ядовитый для других). Спят 18-22 ч/день. Отпечатки пальцев как у человека! Детёныш 2 см при рождении. Не пьют воду (хватает листьев). Только в Австралии!';
+                    if (lower.match(/(панда|панды)/)) return '🐼 Панды - медведи-бамбукоеды! Едят 12-38 кг бамбука/день. Весят 100 кг. Живут в Китае. Детёныш 100 г (1/900 матери). Символ WWF. Под угрозой (1800 особей). Ленивые, милые!';
+                    
+                    // Птицы
+                    if (lower.match(/(орел|орлы|орлан)/)) return '🦅 Орлы - хищные птицы! Зрение в 4-8 раз лучше человека. Размах крыльев 2.5 м. Скорость пикирования 320 км/ч! Моногамны, гнездо используют годами. Живут 20-30 лет!';
+                    if (lower.match(/(сова|совы)/)) return '🦉 Совы - ночные хищники! Голова вращается на 270°! Бесшумный полёт (особые перья). Отличный слух (мышь в темноте). 200+ видов. Моногамны. Глотают добычу целиком!';
+                    if (lower.match(/(попугай|попугаи)/)) return '🦜 Попугаи - умные птицы! 350+ видов. Живут 50-80 лет! Говорят и понимают слова. Моногамны. Какаду решают головоломки. Яркое оперение. Едят фрукты, орехи, семена!';
+                    
+                    // Рептилии
+                    if (lower.match(/(змея|змеи|удав|питон|кобра|гадюк)/)) return '🐍 Змеи - безногие рептилии! 3000+ видов. Глотают добычу целиком. Меняют кожу. Ядовитых 600 видов. Язык - орган обоняния. Некоторые видят тепло. Анаконда - 9 м!';
+                    if (lower.match(/(крокодил|крокодилы|аллигатор)/)) return '🐊 Крокодилы - древние хищники (200 млн лет)! Гребнистый - до 7 м, 1 тонна. Сила укуса 3700 psi! Едят раз в неделю. Живут 70-100 лет. Не жуют - рвут и глотают!';
+                    if (lower.match(/(черепах|черепахи)/)) return '🐢 Черепахи - долгожители! Панцирь - часть скелета. Галапагосская черепаха живёт 150+ лет! Самая большая - кожистая (2 м, 900 кг). Морские плавают 35 км/ч. Существуют 200 млн лет!';
+                    if (lower.match(/(ящериц|ящерица|игуан|варан|хамелеон)/)) return '🦎 Ящерицы - разнообразные рептилии! 6000+ видов. Хамелеоны меняют цвет (настроение). Гекконы ходят по стеклу. Вараны - до 3 м. Отбрасывают хвост (регенерирует). Едят насекомых!';
+                    
+                    return '🦁 Животных миллионы видов! Спрашивайте о конкретном - расскажу всё!';
+                }
+
+                // Насекомые отдельно
+                if (lower.match(/(насеком|букаш|жук|муравей|пчел|оса|комар|муха|таракан|бабочк|стрекоз|кузнечик|богомол)/)) {
+                    if (lower.match(/(муравей|муравьи)/)) return '🐜 Муравьи - супер-организмы! 12,000+ видов. Колония - до 20 млн особей. Поднимают в 50 раз > своего веса! Королева живёт 30 лет. Фермеры: выращивают грибы, пасут тлей!';
+                    if (lower.match(/(пчел|пчелы)/)) return '🐝 Пчёлы - производители мёда! Танцами показывают где цветы. В улье до 60,000 пчёл. Королева откладывает 2000 яиц/день. Делают мёд, воск, прополис. Опыляют 1/3 пищи! Вымирание = катастрофа.';
+                    if (lower.match(/(оса|осы)/)) return '🐝 Осы - хищные насекомые! 30,000+ видов. Строят гнёзда из бумаги (пережёвывают древесину). Охотятся на других насекомых. Могут жалить многократно! Опылители. Социальные и одиночные виды.';
+                    if (lower.match(/(комар|комары)/)) return '🦟 Комары - кровососы! 3500 видов. Кусают только самки (нужна кровь для яиц). Писк - крылья 300-600 раз/сек. Переносчики болезней (малярия). Самое смертоносное животное (700,000 смертей/год)!';
+                    if (lower.match(/(муха|мухи)/)) return '🪰 Мухи - вездесущие насекомые! 120,000 видов. Фасеточные глаза (4000 линз). Ходят по потолку. Едят только жидкую пищу (растворяют слюной). Размножаются быстро. Переносчики бактерий!';
+                    if (lower.match(/(бабочк|бабочки|мотылек)/)) return '🦋 Бабочки - красавицы! 180,000 видов. Гусеница → куколка → бабочка (метаморфоз). Пробуют еду ногами! Видят ультрафиолет. Монарх летит 4000 км (миграция). Живут от дня до года.';
+                    if (lower.match(/(жук|жуки|скарабей|носорог)/)) return '🪲 Жуки - крупнейший отряд! 400,000 видов (25% всех животных). Жук-геркулес поднимает в 850 раз > веса. Светлячки светятся. Навозные жуки ориентируются по звёздам!';
+                    if (lower.match(/(таракан|тараканы)/)) return '🪳 Тараканы - живучие! 4500 видов. Существуют 300 млн лет. Без головы живут неделю (дышат телом). Выдерживают радиацию в 10 раз > человека. Быстрые: 80 см/сек!';
+                    if (lower.match(/(стрекоз|стрекозы)/)) return '🪰 Стрекозы - древние хищники! 5000 видов. Летают 50 км/ч, назад, зависают. Видят на 360°. Ловят 95% добычи (лучший охотник)! Нимфы живут в воде. Взрослые живут месяцы.';
+                    if (lower.match(/(паук|пауки|тарантул)/)) return '🕷️ Пауки - не насекомые, а паукообразные! 45,000 видов. 8 ног, 8 глаз (у большинства). Плетут паутину (прочнее стали). Все хищники. Птицеед - до 30 см! Боятся больше чем нужно - большинство безопасны.';
+                    if (lower.match(/(скорпион|скорпионы)/)) return '🦂 Скорпионы - древние (430 млн лет)! Светятся в ультрафиолете. Ядовитое жало. Могут не есть год. Живородящие. 2000 видов. Живут в пустынях. Императорский - 20 см!';
+                    return '🐛 Насекомых 1 миллион видов! О ком рассказать?';
+                }
+
+                // ========== ИСТОРИЯ ==========
+                if (lower.match(/(истори|древн|войн|революци|царь|король|император)/)) {
+                    // Древний мир
+                    if (lower.match(/(древн.*(египет|египт)|пирамид|фараон)/)) return '🏛️ Древний Египет (3100 до н.э. - 30 до н.э.):\n\n• Фараоны - боги-цари: Хеопс, Тутанхамон, Рамзес II, Клеопатра\n• Пирамида Хеопса - 146 м, 2.3 млн блоков (2560 до н.э.)\n• Иероглифы - письменность (картинки)\n• Мумификация - сохранение тел\n• Сфинкс охраняет Гизу\n• Нил - источник жизни\n\n3000 лет цивилизации!';
+                    if (lower.match(/(древн.*(греци|грек|эллад)|афин|спарт|александр)/)) return '🏛️ Древняя Греция (800 до н.э. - 146 до н.э.):\n\n• Афины - демократия, философы (Сократ, Платон, Аристотель)\n• Спарта - воины (300 спартанцев)\n• Александр Македонский - завоевал пол-мира\n• Олимпийские игры с 776 до н.э.\n• Мифология: Зевс, Посейдон, Афина\n\nОснова западной цивилизации!';
+                    if (lower.match(/(древн.*(рим|рима)|римск|цезарь|август)/)) return '🏛️ Древний Рим (753 до н.э. - 476 н.э.):\n\n• Империя: Европа, Африка, Азия\n• Императоры: Юлий Цезарь, Октавиан Август, Нерон, Калигула\n• Легионы - непобедимая армия\n• Колизей - гладиаторские бои\n• Акведуки - водопроводы\n• Римское право\n\nВеличайшая империя истории!';
+                    
+                    // Средние века
+                    if (lower.match(/(средн.{0,10}век|средневеков|рыцар|замок|крестов)/)) return '🏰 Средневековье (V-XV века):\n\n• Феодализм: крестьяне → рыцари → короли → церковь\n• Рыцари - воины в доспехах, кодекс чести\n• Замки - крепости (толстые стены, башни)\n• Крестовые походы (1095-1291) - войны за Святую землю\n• Чума "Чёрная смерть" (1347-1353) - треть Европы\n• Готические соборы\n\nЗавершилось Возрождением!';
+                    
+                    // Российская история
+                    if (lower.match(/(петр (1|первый|i)|петр великий)/)) return '👑 Пётр I Великий (1672-1725):\n\n• Император России, реформатор\n• Построил Санкт-Петербург (1703) - "окно в Европу"\n• Создал флот, регулярную армию\n• Выиграл Северную войну (1700-1721)\n• Европейские порядки в России\n• Рост 2.04 м!\n\nМодернизировал Россию!';
+                    if (lower.match(/(екатерин.*(2|вторая|ii|великая))/)) return '👑 Екатерина II Великая (1729-1796):\n\n• Императрица России 34 года\n• Присоединила Крым, часть Польши\n• Золотой век дворянства\n• Переписка с Вольтером\n• Основала города, школы\n• Эрмитаж\n\n"Просвещённая монархия"!';
+                    if (lower.match(/(ленин|владимир ильич|ульянов)/)) return '⭐ Владимир Ленин (1870-1924):\n\n• Основатель СССР\n• Октябрьская революция 1917\n• Первый председатель Совнаркома\n• Создал коммунистическое государство\n• "Мир - народам, земля - крестьянам"\n• Мавзолей на Красной площади\n\nИзменил историю России!';
+                    if (lower.match(/(сталин|иосиф|джугашвили)/)) return '⭐ Иосиф Сталин (1878-1953):\n\n• Лидер СССР 1922-1953\n• Индустриализация, коллективизация\n• Победа в ВОВ 1941-1945\n• Репрессии - миллионы жертв\n• СССР стал сверхдержавой\n• Культ личности\n\nПротиворечивая фигура истории!';
+                    
+                    // Мировые войны
+                    if (lower.match(/(перв.{0,10}мировая|первой мировой|wwi|1914)/)) return '⚔️ Первая мировая война (1914-1918):\n\n• Причина: убийство эрцгерцога Франца Фердинанда\n• Антанта: Россия, Франция, Великобритания, США\n• Центральные державы: Германия, Австро-Венгрия, Турция\n• Окопная война, химическое оружие, танки\n• 17 млн погибших\n• Россия вышла (революция 1917)\n• Версальский договор 1919\n\nИзменила карту Европы!';
+                    if (lower.match(/(втор.{0,10}мировая|второй мировой|wwii|1939|1945)/)) return '⚔️ Вторая мировая война (1939-1945):\n\n• Начало: 1 сентября 1939 - Германия напала на Польшу\n• Ось: Германия (Гитлер), Италия (Муссолини), Япония\n• Союзники: СССР (Сталин), США (Рузвельт), Великобритания (Черчилль), Франция\n• Холокост: 6 млн евреев\n• Сталинградская битва (1942-1943) - перелом\n• Высадка в Нормандии (D-Day, 6 июня 1944)\n• Ядерные бомбы на Хиросиму (6 августа) и Нагасаки (9 августа)\n• Капитуляция Германии: 8-9 мая 1945\n• Капитуляция Японии: 2 сентября 1945\n• 60-85 млн погибших\n\nСамая разрушительная война!';
+                    
+                    // Новое время
+                    if (lower.match(/(холодн.{0,10}война|холодной войны|ссср.*сша)/)) return '🧊 Холодная война (1947-1991):\n\n• Противостояние СССР и США\n• Гонка вооружений (ядерное оружие)\n• Космическая гонка\n• Берлинская стена (1961-1989)\n• Карибский кризис (1962) - почти ядерная война\n• Война во Вьетнаме, Афганистане\n• Распад СССР 1991 - конец войны\n\n45 лет напряжения!';
+                    if (lower.match(/(распад ссср|развал союза|1991)/)) return '⭐ Распад СССР (1991):\n\n• Перестройка и гласность (Горбачёв)\n• Путч августа 1991\n• 8 декабря - Беловежские соглашения\n• 25 декабря 1991 - флаг СССР спущен с Кремля\n• 15 республик стали независимыми\n• Россия - правопреемник\n\nКонец советской эпохи!';
+                    
+                    // Изобретения и открытия
+                    if (lower.match(/(изобре.*(интернет|internet)|создан.*(интернет|internet))/)) return '🌐 История интернета:\n\n• 1969 - ARPANET (4 компьютера)\n• 1971 - первый email\n• 1983 - протокол TCP/IP\n• 1989 - Тим Бернерс-Ли создаёт WWW\n• 1991 - первый сайт\n• 1998 - Google\n• 2004 - Facebook\n• Сегодня: 5+ млрд пользователей\n\nИзменил мир!';
+                    if (lower.match(/(изобре.*(телефон|телефона)|создан.*телефон)/)) return '📞 История телефона:\n\n• 1876 - Александр Белл патентует телефон\n• 1973 - первый мобильный (Motorola DynaTAC, 1 кг!)\n• 1983 - первый коммерческий мобильный\n• 1992 - первая SMS\n• 2000-е - камеры, интернет\n• 2007 - iPhone (революция смартфонов)\n• Сегодня: 8+ млрд телефонов\n\nОт Белла до iPhone!';
+                    
+                    return '📚 История от динозавров до 2026! О каком периоде рассказать?';
+                }
+
+                // ========== ИГРЫ ==========
+                if (lower.match(/(игра|игры|игров|геймер|game|играть)/)) {
+                    // Популярные игры
+                    if (lower.match(/(minecraft|майнкрафт|майнкрафта)/)) return '⛏️ Minecraft - самая продаваемая игра!\n\n• Песочница: строй что хочешь\n• Выживание и творчество\n• 238+ млн копий продано\n• Создатель: Markus "Notch" Persson (2009)\n• Microsoft купила за $2.5 млрд\n• Бесконечный мир из блоков\n• Редстоун - электроника в игре\n• Моды, сервера, мини-игры\n\nЛегенда!';
+                    if (lower.match(/(fortnite|фортнайт)/)) return '🎮 Fortnite - королевская битва!\n\n• 100 игроков, последний выживает\n• Бесплатная, Epic Games (2017)\n• Строительство - уникальная фишка\n• 350+ млн игроков\n• Кроссплатформа\n• Концерты в игре (Travis Scott - 12 млн зрителей)\n• Сезоны с новым контентом\n\nФеномен!';
+                    if (lower.match(/(gta|grand theft auto|гта|джи ти эй)/)) return '🚗 GTA (Grand Theft Auto) - легенда!\n\n• GTA 5 (2013) - $800+ млн за 1 день (рекорд)\n• Открытый мир, свобода действий\n• Rockstar Games\n• GTA Online - миллионы игроков\n• 180+ млн копий GTA 5\n• GTA 6 в разработке\n\nЛучшая серия!';
+                    if (lower.match(/(valorant|валорант)/)) return '🎯 Valorant - тактический шутер!\n\n• Riot Games (2020)\n• 5v5, агенты с способностями\n• Бесплатная\n• Киберспорт: турниры на миллионы\n• Низкие требования\n• Анти-чит Vanguard\n\nКонкурент CS:GO!';
+                    if (lower.match(/(cs:?go|counter.?strike|кс го|контр страйк)/)) return '🔫 CS:GO - легенда шутеров!\n\n• Counter-Strike: Global Offensive (2012)\n• 5v5: террористы vs спецназ\n• Valve Corporation\n• Самая популярная в киберспорте\n• Скины оружия (экономика)\n• 1+ млн игроков онлайн\n• Требует скилла и тактики\n\nКлассика!';
+                    if (lower.match(/(dota ?2|дота)/)) return '⚔️ Dota 2 - MOBA легенда!\n\n• Valve (2013)\n• 5v5, уничтожь вражескую базу\n• 120+ героев\n• The International - $40+ млн призовых\n• Сложная, высокий порог входа\n• Бесплатная\n• Требует командной игры\n\nЦарь MOBA!';
+                    if (lower.match(/(league of legends|lol|лига легенд|лол)/)) return '⚔️ League of Legends - самая популярная!\n\n• Riot Games (2009)\n• 5v5 MOBA\n• 160+ чемпионов\n• 100+ млн игроков/месяц\n• Чемпионат мира - десятки миллионов зрителей\n• Бесплатная\n• Arcane - сериал по игре\n\nКороль eSports!';
+                    if (lower.match(/(overwatch ?2?|овервотч)/)) return '🦸 Overwatch - командный шутер!\n\n• Blizzard (2016, Overwatch 2 - 2022)\n• 6v6 → 5v5 (OW2)\n• Герои с уникальными способностями\n• Танк, Дамагер, Поддержка\n• Красочная вселенная\n• Киберспорт: Overwatch League\n\nКомандная работа = победа!';
+                    if (lower.match(/(apex legends|апекс)/)) return '🎮 Apex Legends - королевская битва!\n\n• EA/Respawn (2019)\n• 60 игроков, команды по 3\n• Легенды с уникальными способностями\n• Быстрый геймплей\n• Бесплатная\n• 100+ млн игроков\n• Ping система - общение без микрофона\n\nЛучшая battle royale механика!';
+                    if (lower.match(/(witcher ?3?|ведьмак|геральт)/)) return '🗡️ The Witcher 3 - шедевр RPG!\n\n• CD Projekt Red (2015)\n• Играешь за Геральта из Ривии\n• Огромный открытый мир\n• 50+ млн копий\n• Квесты мирового уровня\n• 200+ часов контента\n• Книги Анджея Сапковского\n• Сериал Netflix\n\nИгра десятилетия!';
+                    if (lower.match(/(skyrim|скайрим)/)) return '🐉 Skyrim - легенда RPG!\n\n• The Elder Scrolls V (2011)\n• Bethesda Game Studios\n• Драконорождённый vs драконы\n• Огромный мир Тамриэля\n• 60+ млн копий\n• Моды - бесконечный контент\n• "Я раньше был искателем приключений..."\n\nБессмертная классика!';
+                    if (lower.match(/(dark souls|дарк соулс|souls)/)) return '⚔️ Dark Souls - хардкор!\n\n• FromSoftware (2011)\n• Очень сложная\n• Умри и учись\n• Мрачная атмосфера\n• Боссы-легенды\n• Породила жанр "souls-like"\n• Elden Ring - духовный наследник\n\n"You Died" - культовая фраза!';
+                    if (lower.match(/(elden ring|элден ринг)/)) return '💍 Elden Ring - шедевр 2022!\n\n• FromSoftware + Джордж Мартин\n• Открытый мир + Dark Souls\n• 20+ млн копий за год\n• Игра года 2022\n• Огромный мир исследования\n• Сложная, но справедливая\n• 100+ боссов\n\nНовая эра souls-like!';
+                    if (lower.match(/(pubg|battlegrounds|пабг)/)) return '🎮 PUBG - родоначальник battle royale!\n\n• PlayerUnknown\'s Battlegrounds (2017)\n• 100 игроков, сужающаяся зона\n• Реалистичный шутер\n• 70+ млн копий ПК + мобильная версия\n• Киберспорт\n• Создал жанр (до Fortnite)\n\n"Winner winner, chicken dinner!"';
+                    if (lower.match(/(roblox|роблокс)/)) return '🎮 Roblox - платформа игр!\n\n• Создавай и играй (2006)\n• 200+ млн пользователей/месяц\n• Миллионы пользовательских игр\n• Бесплатная\n• Robux - внутренняя валюта\n• Программирование Lua\n• Социальная сеть\n\nИгра + конструктор!';
+                    if (lower.match(/(zelda|зельда|breath of the wild|tears of the kingdom)/)) return '🗡️ The Legend of Zelda - легенда Nintendo!\n\n• Breath of the Wild (2017) - революция\n• Tears of the Kingdom (2023) - продолжение\n• Открытый мир, исследование\n• Линк спасает Зельду\n• Критики: 10/10\n• Nintendo Switch эксклюзив\n\nШедевр дизайна!';
+                    if (lower.match(/(mario|марио|супер марио)/)) return '🍄 Super Mario - символ Nintendo!\n\n• С 1985 года\n• 800+ млн копий серии\n• Водопроводчик спасает принцессу Пич\n• Super Mario Odyssey - шедевр\n• Mario Kart - лучшие гонки\n• Фильм 2023 - $1.3 млрд\n\nИкона индустрии!';
+                    if (lower.match(/(god of war|бог войны|кратос)/)) return '⚔️ God of War - эпос!\n\n• Серия с 2005\n• God of War (2018) - перезапуск\n• Кратос и сын Атрей\n• Скандинавская мифология\n• Шедевр повествования\n• 23+ млн копий\n• Продолжение Ragnarök (2022)\n\nИгра года 2018!';
+                    if (lower.match(/(last of us|ласт оф ас)/)) return '🧟 The Last of Us - эмоции!\n\n• Naughty Dog (2013)\n• Постапокалипсис, зомби\n• Джоэл и Элли\n• Шедевр повествования\n• The Last of Us Part II (2020)\n• Сериал HBO - отличная адаптация\n• 200+ наград\n\nИгра которая заставляет плакать!';
+                    if (lower.match(/(red dead redemption|рдр|rdr)/)) return '🤠 Red Dead Redemption - вестерн эпос!\n\n• Rockstar Games\n• RDR2 (2018) - шедевр\n• Артур Морган, банда Ван дер Линде\n• Самый детализированный мир\n• 50+ млн копий\n• 200+ часов контента\n• Лошадки умирают - плачешь\n\nЛучший вестерн!';
+                    if (lower.match(/(among us|амонг ас)/)) return '🚀 Among Us - феномен 2020!\n\n• InnerSloth (2018, взрыв 2020)\n• 4-15 игроков, найди предателя\n• Обманывай или вычисляй\n• 500+ млн игроков\n• Кроссплатформа\n• Мемы, стримы\n• Простая, но затягивает\n\n"Sus!"';
+                    if (lower.match(/(fall guys|фолл гайс)/)) return '🎪 Fall Guys - весёлый хаос!\n\n• Mediatonic (2020)\n• 60 бобов, мини-игры, препятствия\n• Милая графика\n• Бесплатная (Epic Games)\n• Сезоны с костюмами\n• Казуальная battle royale\n\nВеселье гарантировано!';
+                    
+                    // Общее
+                    if (lower.match(/(что (играть|поиграть)|посовет.*игр|какую игр)/)) return '🎮 Рекомендации игр:\n\n🔫 Шутеры: CS:GO, Valorant, Overwatch 2, Apex\n⚔️ Экшен: Elden Ring, Dark Souls, God of War\n🧩 РПГ: Witcher 3, Skyrim, Baldur\'s Gate 3\n🏆 Battle Royale: Fortnite, PUBG, Apex Legends\n🎨 Песочницы: Minecraft, Roblox\n🏎️ Гонки: Forza Horizon, Need for Speed\n⚽ Спорт: FIFA, NBA 2K\n🧠 Стратегии: Civilization VI, Age of Empires\n\nЧто предпочитаете?';
+                    
+                    return '🎮 Знаю 1000+ игр! Спрашивайте о любой игре, жанре или совета что поиграть!';
+                }
+
+                // ========== УНИВЕРСАЛЬНЫЕ ВОПРОСЫ ==========
+                if (lower.match(/^(кто|что|как|почему|когда|где|сколько|зачем|откуда)/)) {
+                    return `💡 Интересный вопрос! Уточните пожалуйста детали - расскажу всё подробно!`;
+                }
+
+                // Дефолтный умный ответ
+                return `🤔 Понял вопрос про "${original.slice(0, 80)}". Уточните детали - знаю практически всё! Или включите поиск в сети для актуальной информации! 🌐`;
+            };
+
+            // ==================== МАТЕМАТИКА ====================
+            const containsMath = (msg) => {
+                return /[\d\s]*[\d]+[\s]*[+\-*/^().][\s]*[\d]+/.test(msg) ||
+                       msg.match(/(вычисли|посчитай|решить|сколько будет|равно|плюс|минус|умножить|разделить)/i) ||
+                       msg.match(/(корень|степень|процент|квадрат)/i);
+            };
+
+            const solveMath = (msg) => {
+                try {
+                    const lower = msg.toLowerCase();
+
+                    // КОРЕНЬ
+                    if (lower.includes('корень')) {
+                        const numMatch = msg.match(/\d+\.?\d*/);
+                        if (numMatch) {
+                            const num = parseFloat(numMatch[0]);
+                            const result = Math.sqrt(num);
+                            return `🔢 √${num} = ${result}`;
+                        }
+                    }
+
+                    // СТЕПЕНЬ
+                    if (lower.match(/(степень|в степени|\^)/)) {
+                        const numbers = msg.match(/\d+\.?\d*/g);
+                        if (numbers && numbers.length >= 2) {
+                            const base = parseFloat(numbers[0]);
+                            const power = parseFloat(numbers[1]);
+                            const result = Math.pow(base, power);
+                            return `🔢 ${base}^${power} = ${result}`;
+                        }
+                    }
+
+                    // ПРОЦЕНТ
+                    if (lower.includes('процент')) {
+                        const numbers = msg.match(/\d+\.?\d*/g);
+                        if (numbers && numbers.length >= 2) {
+                            const percent = parseFloat(numbers[0]);
+                            const num = parseFloat(numbers[1]);
+                            const result = (num * percent) / 100;
+                            return `🔢 ${percent}% от ${num} = ${result}`;
+                        }
+                    }
+
+                    // ОБЫЧНЫЕ ВЫЧИСЛЕНИЯ
+                    let expr = msg.match(/[\d\s+\-*/().]+/);
+                    if (!expr) {
+                        const afterKeywords = msg.match(/(вычисли|посчитай|сколько)\s*(.+)/i);
+                        if (afterKeywords) expr = afterKeywords[2].match(/[\d\s+\-*/().]+/);
+                    }
+
+                    if (expr) {
+                        const expression = expr[0].trim();
+                        const result = new Function('return ' + expression)();
+                        if (!isNaN(result)) {
+                            return `🔢 ${expression} = ${result}`;
+                        }
+                    }
+
+                    return '❌ Не могу распознать математическое выражение. Попробуйте: "6+7", "25*8", "корень из 144"';
+                } catch (e) {
+                    return '❌ Ошибка в вычислении. Проверьте правильность записи.';
+                }
+            };
+
+            // ==================== ВОПРОСЫ ====================
+            const handleSpecificQuestions = (lower, original) => {
+                // КТО
+                if (lower.startsWith('кто')) {
+                    if (lower.includes('гагарин')) return '🚀 Юрий Гагарин (1934-1968) - первый человек в космосе! 12 апреля 1961 года он совершил исторический полет на корабле "Восток-1", облетев Землю за 108 минут. Его знаменитая фраза: "Поехали!"';
+                    if (lower.includes('эйнштейн')) return '🧠 Альберт Эйнштейн (1879-1955) - гениальный физик, автор теории относительности (E=mc²). Получил Нобелевскую премию в 1921 году. Его работы изменили наше понимание времени, пространства и гравитации!';
+                    if (lower.includes('путин')) return '🇷🇺 Владимир Путин - президент Российской Федерации. Занимает пост с 2000 года (с перерывом в 2008-2012). Ранее работал в КГБ и был премьер-министром.';
+                    if (lower.includes('илон маск') || lower.includes('маск')) return '🚀 Илон Маск - предприниматель, основатель Tesla (электромобили) и SpaceX (космические корабли). Также создал PayPal, Neuralink и The Boring Company. Один из самых влиятельных бизнесменов современности!';
+                    if (lower.includes('ньютон')) return '🍎 Исаак Ньютон (1643-1727) - великий учёный, открыл законы движения и всемирного тяготения. Легенда гласит, что идею гравитации ему подсказало падающее яблоко!';
+                    if (lower.match(/изобрел.*интернет|создал.*интернет/)) return '🌐 Интернет создавался усилиями многих учёных. Основатели: Винт Серф и Боб Кан (протокол TCP/IP), Тим Бернерс-Ли (WWW в 1989), ARPANET (1969). Это коллективное достижение!';
+                    if (lower.match(/первый.*президент/)) {
+                        if (lower.includes('россии') || lower.includes('рф')) return '🇷🇺 Борис Ельцин - первый президент Российской Федерации (1991-1999). До него был Михаил Горбачёв - последний президент СССР.';
+                        if (lower.includes('сша') || lower.includes('америк')) return '🇺🇸 Джордж Вашингтон - первый президент США (1789-1797). Один из отцов-основателей Америки, герой войны за независимость!';
+                    }
+                    if (lower.includes('победил') && lower.includes('войн')) return '🎖️ Вторую мировую войну (1939-1945) выиграли страны антигитлеровской коалиции: СССР, США, Великобритания, Франция и их союзники. Германия капитулировала 8-9 мая 1945 года.';
+                    
+                    return `🤔 Интересный вопрос "кто"! Уточните пожалуйста: кто конкретно вас интересует? (учёный, политик, изобретатель, исторический деятель)`;
+                }
+
+                // ЧТО
+                if (lower.startsWith('что')) {
+                    if (lower.match(/что такое (любовь|любви)/)) return '❤️ Любовь - это глубокое чувство привязанности, заботы и нежности к другому человеку. Это может быть романтическая любовь, любовь к семье, друзьям. Любовь делает нас счастливыми и готовыми жертвовать ради близких!';
+                    if (lower.match(/что такое (жизнь|жизни)/)) return '🌱 Жизнь - это период существования от рождения до смерти. Философски - это путешествие, опыт, развитие. Каждый находит свой смысл жизни: семья, творчество, познание, помощь другим!';
+                    if (lower.match(/что такое (счастье|счастья)/)) return '😊 Счастье - состояние внутреннего удовлетворения и радости. Для каждого оно своё: любимая работа, семья, хобби, достижения. Счастье часто в простых вещах: улыбка близкого, закат, хорошая книга!';
+                    if (lower.match(/что такое (днк|дезоксирибонуклеиновая)/)) return '🧬 ДНК (дезоксирибонуклеиновая кислота) - молекула, хранящая генетическую информацию всех живых организмов. Имеет форму двойной спирали. В ДНК закодированы все наши признаки: цвет глаз, рост, предрасположенности!';
+                    if (lower.match(/что такое (искусственный интеллект|ии|ai)/)) return '🤖 ИИ - компьютерные системы, способные выполнять задачи, требующие человеческого интеллекта: распознавание речи, принятие решений, обучение. Примеры: голосовые помощники, рекомендации Netflix, беспилотные авто!';
+                    if (lower.match(/что такое (интернет|internet)/)) return '🌐 Интернет - всемирная сеть компьютеров, связанных между собой. Позволяет обмениваться информацией мгновенно. Включает веб-сайты, email, соцсети, видео, игры. Сегодня интернетом пользуются 5+ миллиардов человек!';
+                    if (lower.match(/что такое (черная дыра|черной дыры)/)) return '🌑 Чёрная дыра - область пространства с настолько сильной гравитацией, что ничто не может из неё выбраться, даже свет! Образуется при коллапсе массивных звёзд. Время вблизи чёрной дыры замедляется!';
+                    if (lower.match(/что такое (блокчейн|blockchain)/)) return '🔗 Блокчейн - технология распределённого хранения данных в виде цепочки блоков. Каждый блок связан с предыдущим. Используется в криптовалютах (Bitcoin), для защиты данных, умных контрактов. Почти невозможно подделать!';
+                    if (lower.match(/что такое (квантов|квантовая)/)) return '⚛️ Квантовая физика изучает мир на уровне атомов и элементарных частиц. Квантовые объекты могут быть в нескольких состояниях одновременно! Основа для квантовых компьютеров и новых технологий.';
+                    if (lower.match(/что (быстрее|скорее) света/)) return '💫 НИЧТО не может двигаться быстрее света! Скорость света (300,000 км/с) - абсолютный предел во Вселенной согласно теории относительности Эйнштейна. При приближении к скорости света время замедляется!';
+                    if (lower.match(/что такое (фотосинтез|фотосинтеза)/)) return '🌿 Фотосинтез - процесс, при котором растения превращают свет, воду и CO₂ в кислород и глюкозу. Это источник кислорода на Земле! Происходит в хлоропластах клеток листьев.';
+                    
+                    return `💡 Хороший вопрос "что"! Уточните пожалуйста, о чём конкретно хотите узнать? Могу рассказать о науке, технологиях, явлениях, концепциях.`;
+                }
+
+                // КАК
+                if (lower.startsWith('как')) {
+                    if (lower.match(/как работает (интернет|internet)/)) return '🌐 Интернет работает через систему протоколов TCP/IP. Когда вы открываете сайт: 1) Браузер отправляет запрос 2) DNS переводит адрес в IP 3) Запрос идёт через маршрутизаторы 4) Сервер отправляет данные обратно 5) Браузер отображает страницу!';
+                    if (lower.match(/как работает (двигатель|мотор)/)) return '⚙️ Двигатель внутреннего сгорания работает в 4 такта: 1) Впуск (топливо+воздух) 2) Сжатие (поршень сжимает смесь) 3) Сгорание (свеча даёт искру, взрыв толкает поршень) 4) Выхлоп (выпуск газов). Это повторяется тысячи раз в минуту!';
+                    if (lower.match(/как работает (телефон|смартфон)/)) return '📱 Смартфон: процессор обрабатывает данные, память хранит файлы, экран показывает изображение, батарея даёт питание. Для связи использует радиоволны (сотовая сеть, WiFi, Bluetooth). Операционная система (iOS/Android) управляет всем!';
+                    if (lower.match(/как (появилась|возникла) вселенная/)) return '💥 Вселенная возникла ~13.8 млрд лет назад в результате Большого взрыва. Из крошечной точки начало расширяться пространство-время. Сначала образовались элементарные частицы, затем атомы, звёзды, галактики!';
+                    if (lower.match(/как (появилась|возникла) жизнь/)) return '🦠 Жизнь на Земле появилась ~3.5-4 млрд лет назад. Вероятно из простых органических молекул в первичном океане образовались первые клетки. Затем эволюция привела к разнообразию: бактерии → водоросли → рыбы → животные → человек!';
+                    if (lower.match(/как (летает|летают) самолет/)) return '✈️ Самолёт летает благодаря подъёмной силе крыла! Крыло имеет особую форму: воздух сверху движется быстрее, создавая низкое давление. Снизу давление выше - крыло "толкается" вверх. Двигатели дают тягу вперёд!';
+                    if (lower.match(/как (учить|выучить|изучать) (программирование|программировать)/)) return '💻 Начните с основ:\n1) Выберите язык (Python для новичков)\n2) Изучите базу: переменные, циклы, функции\n3) Практикуйтесь каждый день!\n4) Делайте проекты\n5) Ресурсы: Codecademy, freeCodeCamp, YouTube\n\nГлавное - практика! Начните с простого!';
+                    if (lower.match(/как (стать|стать богатым)/)) return '💰 Универсального рецепта нет, но помогает: 1) Образование и навыки 2) Упорный труд 3) Инвестиции 4) Предпринимательство 5) Финансовая грамотность 6) Дисциплина в тратах. Важно: богатство не равно счастью!';
+                    if (lower.match(/как (похудеть|сбросить вес)/)) return '🏃 Здоровое похудение: 1) Дефицит калорий (тратить > потреблять) 2) Сбалансированное питание 3) Регулярные тренировки 4) Достаточный сон 5) Пить воду 6) Избегать стресса. Цель: 0.5-1 кг в неделю. Консультируйтесь с врачом!';
+                    if (lower.match(/как (устроен|работает) мозг/)) return '🧠 Мозг - центр нервной системы из ~86 млрд нейронов. Нейроны передают сигналы электрохимически. Разные зоны отвечают за: мышление (кора), эмоции (лимбическая система), движения (мозжечок). Мозг потребляет 20% энергии тела!';
+                    
+                    return `⚙️ Интересный вопрос "как"! Уточните пожалуйста: как работает/устроен что конкретно? (устройство, процесс, явление)`;
+                }
+
+                // ПОЧЕМУ
+                if (lower.startsWith('почему')) {
+                    if (lower.match(/почему небо голубое/)) return '🌤️ Небо голубое из-за рассеяния света! Солнечный свет состоит из всех цветов радуги. Молекулы воздуха рассеивают короткие волны (синий, фиолетовый) сильнее длинных (красный). Мы видим синий, т.к. глаза к нему чувствительнее!';
+                    if (lower.match(/почему трава зеленая/)) return '🌿 Трава зелёная из-за хлорофилла - пигмента в клетках растений! Хлорофилл поглощает красный и синий свет для фотосинтеза, а зелёный отражает. Поэтому мы видим траву зелёной!';
+                    if (lower.match(/почему (вода|море|океан) синяя/)) return '🌊 Вода синяя потому что: 1) Поглощает красные волны света лучше синих 2) Отражает небо 3) В глубокой воде синий цвет усиливается. Чистая вода в стакане прозрачна, но в большом объёме - голубая!';
+                    if (lower.match(/почему (листья|лист) (желтеют|желтые|желтый) осенью/)) return '🍂 Осенью листья желтеют потому что: хлорофилл (зелёный пигмент) разрушается от холода и нехватки света. Проявляются другие пигменты - каротиноиды (жёлтый, оранжевый) и антоцианы (красный). Дерево готовится к зиме!';
+                    if (lower.match(/почему (солнце|звезды) светит/)) return '☀️ Солнце светит благодаря термоядерному синтезу! В ядре Солнца при температуре 15 млн °C атомы водорода сливаются в гелий, выделяя огромную энергию. Эта энергия достигает нас как свет и тепло за 8 минут!';
+                    if (lower.match(/почему (земля|планета) круглая/)) return '🌍 Земля круглая из-за гравитации! Гравитация тянет всё к центру равномерно со всех сторон, формируя шар - наиболее стабильную форму. Все большие космические тела (планеты, звёзды) шарообразные!';
+                    if (lower.match(/почему (зевота|зевание) заразно/)) return '🥱 Зевота заразна из-за зеркальных нейронов в мозге! Когда мы видим кого-то зевающего, эти нейроны активируются и вызывают подражание. Это связано с эмпатией - способностью понимать чувства других!';
+                    if (lower.match(/почему (снег|снежинки) белый/)) return '❄️ Снег белый потому что снежинки - это ледяные кристаллы с множеством граней. Они отражают весь солнечный свет (все цвета спектра). Смешение всех цветов даёт белый! Отдельная снежинка прозрачная, но вместе - белые.';
+                    if (lower.match(/почему (динозавры|динозавр) вымерли/)) return '🦕 Динозавры вымерли 66 млн лет назад, скорее всего из-за падения астероида (10 км диаметром) в районе Мексики. Это вызвало: цунами, пожары, вулканы, "ядерную зиму". 75% видов исчезли. Выжили предки птиц!';
+                    if (lower.match(/почему (луна|месяц) не падает/)) return '🌙 Луна не падает на Землю благодаря балансу сил! Гравитация Земли тянет Луну, но Луна движется с определённой скоростью по орбите. Эти силы уравновешиваются - Луна постоянно "падает", но промахивается, вращаясь вокруг нас!';
+                    if (lower.match(/почему мы (спим|спать)/)) return '😴 Мы спим для восстановления! Во сне: 1) Мозг обрабатывает информацию, формирует память 2) Тело восстанавливает клетки 3) Иммунная система укрепляется 4) Вырабатываются гормоны роста. Без сна человек не выживет!';
+                    
+                    return `🤔 Глубокий вопрос "почему"! Уточните пожалуйста о чём конкретно: явление природы, научный факт, поведение?`;
+                }
+
+                // КОГДА
+                if (lower.startsWith('когда')) {
+                    if (lower.match(/когда (изобрели|создали|придумали) интернет/)) return '🌐 Интернет: ARPANET - 1969, TCP/IP - 1983, WWW (всемирная паутина) - 1991 (Тим Бернерс-Ли). Первый сайт появился 6 августа 1991!';
+                    if (lower.match(/когда (изобрели|создали) компьютер/)) return '💻 Первый программируемый компьютер Z3 - 1941 (Конрад Цузе). ENIAC - 1945 (первый электронный). Персональные компьютеры - 1970-е (Apple II - 1977, IBM PC - 1981)!';
+                    if (lower.match(/когда (изобрели|создали) телефон/)) return '📞 Телефон изобрёл Александр Белл в 1876 году! Мобильный телефон - 1973 (Motorola DynaTAC). Первый iPhone - 2007, революция смартфонов!';
+                    if (lower.match(/когда (первый|полет).*(космос|луна)/)) return '🚀 Первый полёт в космос: Юрий Гагарин, 12 апреля 1961! Первая высадка на Луну: Нил Армстронг и Базз Олдрин, 20 июля 1969!';
+                    if (lower.match(/когда (началась|была|закончилась).*(мировая война|мировой войны)/)) {
+                        if (lower.includes('первая') || lower.includes('1')) return '⚔️ Первая мировая война: 1914-1918 (28 июля 1914 - 11 ноября 1918). Участвовало 38 государств, погибло ~17 млн человек.';
+                        return '⚔️ Вторая мировая война: 1939-1945 (1 сентября 1939 - 2 сентября 1945). Самая разрушительная война: погибло 60-85 млн человек.';
+                    }
+                    if (lower.match(/когда (родился|умер) (эйнштейн|einstein)/)) return '🧠 Альберт Эйнштейн: родился 14 марта 1879, умер 18 апреля 1955 (76 лет). Создал теорию относительности!';
+                    if (lower.match(/когда конец света/)) return '🌍 Научно: Солнце станет красным гигантом через ~5 млрд лет и поглотит Землю. Но человечество может исчезнуть раньше от других причин. Все предсказания "конца света" пока не сбылись! Живите настоящим!';
+                    
+                    return `📅 Вопрос "когда"! О каком событии хотите узнать? (изобретение, историческое событие, жизнь личности)`;
+                }
+
+                // ГДЕ
+                if (lower.startsWith('где')) {
+                    if (lower.match(/где (находится|расположен).*(эйфелева башня|эйфелевой башни)/)) return '🗼 Эйфелева башня находится в Париже, Франция! Построена в 1889 году, высота 324 м. Символ Парижа и одна из самых узнаваемых достопримечательностей мира!';
+                    if (lower.match(/где (находится|расположена|расположен).*(статуя свободы)/)) return '🗽 Статуя Свободы находится в Нью-Йорке, США (остров Свободы). Подарок от Франции в 1886 году. Символ свободы и демократии!';
+                    if (lower.match(/где (самая|самый).*(высокая гора|высокий)/)) return '🏔️ Эверест (Джомолунгма) - самая высокая гора (8849 м) в Гималаях, между Непалом и Китаем. Первое покорение: 1953 год (Эдмунд Хиллари и Тенцинг Норгей)!';
+                    if (lower.match(/где (самое|самая) (глубокое|глубокая).*(море|океан)/)) return '🌊 Марианская впадина - самое глубокое место океана (11034 м) в Тихом океане! Давление там в 1000 раз выше чем на поверхности!';
+                    if (lower.match(/где (находится|расположен) космос/)) return '🌌 Космос начинается на высоте ~100 км над Землёй (линия Кармана). Это граница, где атмосфера становится слишком разреженной для полёта самолётов. Дальше - бесконечная Вселенная!';
+                    
+                    return `📍 Вопрос "где"! Что конкретно ищете: страну, город, достопримечательность, природный объект?`;
+                }
+
+                // СКОЛЬКО
+                if (lower.startsWith('сколько')) {
+                    if (lower.match(/сколько (планет|планеты)/)) return '🪐 В Солнечной системе 8 планет: Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун. Плутон с 2006 года считается карликовой планетой!';
+                    if (lower.match(/сколько.*(звезд|звёзд)/)) return '⭐ В нашей галактике Млечный Путь ~200-400 миллиардов звёзд! Во всей наблюдаемой Вселенной примерно 10^24 (секстиллион) звёзд!';
+                    if (lower.match(/сколько.*(человек|людей|населения)/)) return '🌍 Население Земли: ~8 миллиардов человек (2024). Самые населённые страны: 1) Индия ~1.4 млрд, 2) Китай ~1.4 млрд, 3) США ~335 млн!';
+                    if (lower.match(/сколько (длится|идет) день/)) return '☀️ День на Земле = 24 часа (1 оборот вокруг оси). На Марсе - 24.6 часа. На Венере - 243 земных дня! На Юпитере - всего 10 часов!';
+                    if (lower.match(/сколько.*(океанов|океана)/)) return '🌊 На Земле 4 океана: Тихий (самый большой), Атлантический, Индийский, Северный Ледовитый. Некоторые выделяют 5-й - Южный океан!';
+                    if (lower.match(/сколько (весит|вес|масса) земля/)) return '🌍 Масса Земли = 5.972 × 10^24 кг (почти 6 секстиллионов тонн)! Плотность ~5.5 г/см³. Земля на 71% покрыта водой!';
+                    if (lower.match(/сколько (лет|возраст).*(земл|планет)/)) return '🌍 Возраст Земли ~4.5 миллиарда лет! Сформировалась из газопылевого облака. Солнечной системе тоже ~4.6 млрд лет!';
+                    
+                    return `🔢 Вопрос "сколько"! О чём хотите узнать количество: объекты, время, расстояние, вес?`;
+                }
+
+                return null;
+            };
+
+            // ==================== ТЕМЫ ====================
+            const handleTopics = (lower, original) => {
+                // КОСМОС И АСТРОНОМИЯ
+                if (lower.match(/(космос|вселенная|галактик|звезд|планет|астрономи|меркур|венер|земл|марс|юпитер|сатурн|уран|нептун|плутон|солнц|лун)/)) {
+                    if (lower.includes('солнц')) return '☀️ Солнце - звезда класса G, центр нашей системы. Возраст ~4.6 млрд лет, температура поверхности 5500°C, ядра - 15 млн °C! Состоит из водорода (74%) и гелия (24%). Каждую секунду превращает 4 млн тонн материи в энергию!';
+                    if (lower.match(/(луна|луны|спутник земли)/)) return '🌙 Луна - единственный спутник Земли. Расстояние 384,400 км, диаметр 3474 км (¼ Земли). Удаляется на 3.8 см/год! Вызывает приливы и стабилизирует ось Земли. Температура: днём +127°C, ночью -173°C!';
+                    if (lower.includes('марс')) return '🔴 Марс - Красная планета! Четвёртая от Солнца. Диаметр 6779 км. Самая высокая гора Солнечной системы - вулкан Олимп (21 км)! Есть полярные шапки изо льда. Температура -60°C. День 24.6 часа. 2 спутника: Фобос и Деймос. Красный цвет из-за оксида железа. Раньше была вода! Сейчас исследуется для колонизации.';
+                    if (lower.includes('юпитер')) return '🪐 Юпитер - самая большая планета! Радиус 69,911 км, масса в 318 раз больше Земли! Газовый гигант из водорода и гелия. Большое Красное Пятно - шторм больше Земли, бушует 350+ лет! 79 спутников!';
+                    if (lower.includes('сатурн')) return '🪐 Сатурн - планета с кольцами! Радиус 58,232 км. Кольца из льда и камней шириной 282,000 км, но толщиной всего 10-100 м! Плотность меньше воды - Сатурн бы плавал! 82 спутника!';
+                    if (lower.match(/(черн.*дыр|черных дыр)/)) return '🌑 Чёрные дыры - области с гравитацией настолько сильной, что свет не может выбраться! Образуются при коллапсе массивных звёзд (>20 масс Солнца). Горизонт событий - точка невозврата. Время рядом замедляется! В центре галактик - сверхмассивные ЧД!';
+                    if (lower.match(/(большой взрыв|big bang)/)) return '💥 Большой взрыв - начало Вселенной ~13.8 млрд лет назад! Из сингулярности (бесконечно малой точки) началось расширение пространства-времени. Первые атомы появились через 380,000 лет. Вселенная продолжает расширяться!';
+                    if (lower.match(/(млечный путь|галактик)/)) return '🌌 Млечный Путь - наша галактика! Спиральная, диаметр ~100,000 световых лет, содержит 200-400 млрд звёзд! Солнце находится в рукаве Ориона, в 26,000 св. лет от центра. Полный оборот - 225 млн лет!';
+                    if (lower.includes('метеор') || lower.includes('астероид') || lower.includes('комет')) return '☄️ Метеор - "падающая звезда" (сгорающая частица в атмосфере). Астероид - каменная глыба в космосе. Комета - "грязный снежок" из льда, пыли, газа. Хвост кометы появляется при приближении к Солнцу!';
+                    return '🌌 Космос огромен! Наблюдаемая Вселенная - 93 млрд световых лет в диаметре, ~2 триллиона галактик! Что конкретно интересует: планеты, звёзды, чёрные дыры, галактики?';
+                }
+
+                // ФИЗИКА И НАУКА
+                if (lower.match(/(физик|энергия|атом|квант|частиц|теория|относительност)/)) {
+                    if (lower.match(/(эйнштейн|относительност|e=mc)/)) return '⚡ Теория относительности Эйнштейна:\n• Специальная (1905): время относительно, E=mc²\n• Общая (1915): гравитация искривляет пространство-время\nПоследствия: GPS работает благодаря поправкам на относительность! Время идёт по-разному в зависимости от скорости и гравитации!';
+                    if (lower.match(/(свет|скорость света|фотон)/)) return '💡 Свет:\n• Скорость в вакууме: 299,792,458 м/с (абсолютный предел!)\n• Двойственная природа: волна И частица (фотон)\n• От Солнца до Земли за 8 минут\n• Ничто не может двигаться быстрее света по теории Эйнштейна!';
+                    if (lower.match(/(атом|протон|нейтрон|электрон)/)) return '⚛️ Атом - мельчайшая частица элемента:\n• Ядро: протоны (+) и нейтроны (нейтральные)\n• Электроны (-) вращаются вокруг\n• Атом на 99.9999% пуст!\n• Размер: ~0.1 нанометра\n• Всё вокруг состоит из атомов!';
+                    if (lower.match(/(квант|квантовая|квантов)/)) return '⚛️ Квантовая физика:\n• Изучает мир на атомном уровне\n• Частицы могут быть в нескольких местах одновременно (суперпозиция)\n• Квантовая запутанность: частицы связаны на расстоянии\n• Основа для квантовых компьютеров, которые в миллионы раз быстрее обычных!';
+                    if (lower.match(/(гравита|притяжение|тяготение)/)) return '🌍 Гравитация - сила притяжения между массами:\n• Всё во Вселенной притягивается\n• Ньютон: F = G(m₁m₂)/r²\n• Эйнштейн: гравитация искривляет пространство-время\n• Держит нас на Земле, Луну на орбите, звёзды в галактиках!';
+                    if (lower.match(/(энергия|закон сохранения)/)) return '⚡ Энергия никуда не исчезает и не появляется из ниоткуда!\n• Виды: кинетическая, потенциальная, тепловая, электрическая, химическая\n• E=mc²: масса и энергия взаимосвязаны\n• Источники: Солнце, нефть, газ, ядерная, ветер, вода';
+                    return '🔬 Физика изучает фундаментальные законы природы! Что интересует: механика, оптика, электричество, ядерная физика, квантовая механика?';
+                }
+
+                // ПРОГРАММИРОВАНИЕ И ТЕХНОЛОГИИ
+                if (lower.match(/(программ|код|python|javascript|java|c\+\+|html|css|разработ|язык программ)/)) {
+                    if (lower.includes('python')) return '🐍 Python - универсальный язык программирования!\n\nПреимущества:\n• Простой синтаксис, легко учить\n• Огромное комьюнити\n• Библиотеки для всего: Django (веб), Pandas (данные), TensorFlow (AI)\n\nИспользуется: веб-сайты, анализ данных, машинное обучение, автоматизация, игры!\n\nПример: print("Hello World!")';
+                    if (lower.includes('javascript')) return '⚡ JavaScript - язык веб-разработки!\n\nВозможности:\n• Работает в браузере (фронтенд)\n• Node.js для серверов (бэкенд)\n• Создание интерактивных сайтов\n• Фреймворки: React, Vue, Angular\n\nИспользуется: веб-сайты, игры, мобильные приложения, десктоп!\n\nПример: console.log("Hello!");';
+                    if (lower.match(/(html|css)/)) return '🎨 HTML + CSS = основа веба!\n\nHTML (структура):\n• Теги: <div>, <p>, <a>, <img>\n• Описывает содержимое страницы\n\nCSS (стиль):\n• Цвета, шрифты, размещение\n• Делает сайт красивым!\n\nВместе создают все сайты, которые вы видите!';
+                    if (lower.match(/(искусственный интеллект|машинное обучение|нейронн|ai|ml)/)) return '🤖 Искусственный интеллект:\n\n• ML (Machine Learning): компьютер учится на данных\n• Нейронные сети: имитируют работу мозга\n• Deep Learning: сложные многослойные сети\n\nПрименение: распознавание лиц, голосовые помощники, рекомендации, беспилотные авто, медицина!';
+                    if (lower.match(/(начать|учить|изучать).*(программ|код)/)) return '💻 Путь в программирование:\n\n1. Выберите направление:\n   • Веб → HTML/CSS/JavaScript\n   • Данные → Python\n   • Мобильные → Swift/Kotlin\n\n2. Ресурсы:\n   • freeCodeCamp.org\n   • codecademy.com\n   • YouTube\n   • Udemy курсы\n\n3. Практика:\n   • Делайте проекты!\n   • Решайте задачи\n   • Читайте чужой код\n\nГлавное - постоянство!';
+                    if (lower.match(/(компьютер|процессор|cpu|gpu|железо)/)) return '💻 Компьютер состоит из:\n\n• CPU (процессор): мозг, выполняет вычисления\n• RAM (оперативная память): временное хранилище\n• SSD/HDD: постоянное хранилище файлов\n• GPU (видеокарта): обработка графики\n• Материнская плата: соединяет всё\n• Блок питания: даёт электричество\n\nВсё работает на двоичном коде: 0 и 1!';
+                    return '💻 Программирование - создание программ! Что интересует: языки (Python, JS), веб-разработка, AI, игры, алгоритмы?';
+                }
+
+                // БИОЛОГИЯ И ПРИРОДА
+                if (lower.match(/(биология|животн|растения|клетк|днк|эволюци|дарвин)/)) {
+                    if (lower.match(/(днк|дезоксирибо|ген|наследственност)/)) return '🧬 ДНК (дезоксирибонуклеиновая кислота):\n\n• Молекула, хранящая генетическую информацию\n• Форма двойной спирали (открыли Уотсон и Крик, 1953)\n• Состоит из 4 букв: A, T, G, C\n• У человека ~3 млрд пар букв!\n• Гены кодируют белки\n\nДНК определяет цвет глаз, рост, предрасположенности!';
+                    if (lower.match(/(эволюци|дарвин|естественный отбор)/)) return '🦎 Эволюция (Чарльз Дарвин, 1859):\n\n• Виды изменяются со временем\n• Естественный отбор: выживают приспособленные\n• Мутации → разнообразие → отбор → новые виды\n• Доказательства: ископаемые, ДНК, анатомия\n\nВсе живые существа имеют общего предка!';
+                    if (lower.match(/(клетк|митохондр|ядро)/)) return '🔬 Клетка - основа жизни:\n\n• Самая маленькая живая единица\n• Ядро: хранит ДНК\n• Митохондрии: "энергостанции"\n• Мембрана: защитная оболочка\n• Рибосомы: создают белки\n\nУ человека ~37 триллионов клеток!';
+                    if (lower.match(/(фотосинтез|растения|хлорофилл)/)) return '🌿 Фотосинтез:\n\n6CO₂ + 6H₂O + свет → C₆H₁₂O₆ + 6O₂\n\n• Растения превращают свет в пищу (глюкозу)\n• Выделяют кислород - основа жизни!\n• Происходит в хлоропластах\n• Хлорофилл (зелёный пигмент) поглощает свет\n\nРастения кормят и дают воздух всей планете!';
+                    if (lower.match(/(динозавр|юрский|мезозой)/)) return '🦕 Динозавры:\n\n• Господствовали 165 млн лет (мезозойская эра)\n• Самые большие: аргентинозавр (35 м, 100 тонн)\n• Самые умные: велоцираптор\n• Самые опасные: тираннозавр (T-rex)\n• Вымерли 66 млн лет назад (астероид)\n\nПтицы - прямые потомки динозавров!';
+                    return '🌿 Биология изучает живые организмы! Что интересует: анатомия, генетика, эволюция, животные, растения, клетки?';
+                }
+
+                // ИСТОРИЯ
+                if (lower.match(/(истори|войн|революци|древн|сражение|битв)/)) {
+                    if (lower.match(/(древн.*(египет|египта)|фараон|пирамид)/)) return '🏛️ Древний Египет (3100 до н.э. - 30 до н.э.):\n\n• Фараоны: Тутанхамон, Рамзес II, Клеопатра\n• Пирамиды Гизы: построены ~2560 до н.э., гробницы фараонов\n• Иероглифы - письменность\n• Развитая медицина, математика, астрономия\n• Сфинкс охраняет пирамиды\n\nЦивилизация длилась 3000 лет!';
+                    if (lower.match(/(древн.*(рим|рима)|римская империя|цезарь)/)) return '🏛️ Древний Рим (753 до н.э. - 476 н.э.):\n\n• Великая империя, контролировала Европу, Африку, Азию\n• Императоры: Юлий Цезарь, Август, Нерон\n• Легендарные воины: легионы, гладиаторы\n• Колизей: арена для боёв\n• Акведуки, дороги, право\n\nОснова европейской цивилизации!';
+                    if (lower.match(/(средневеков|средние века|рыцар|замок)/)) return '🏰 Средневековье (V-XV века):\n\n• Эпоха рыцарей, замков, королей\n• Феодальный строй: крестьяне → рыцари → короли\n• Крестовые походы (1095-1291)\n• Чума "Чёрная смерть" убила треть Европы (1347-1353)\n• Готические соборы\n\nЗавершилось эпохой Возрождения!';
+                    if (lower.match(/(вторая мировая|wwii|1939|1945|гитлер|сталин)/)) return '⚔️ Вторая мировая война (1939-1945):\n\n• Самая разрушительная война: 60-85 млн погибших\n• Ось: Германия (Гитлер), Италия, Япония\n• Союзники: СССР (Сталин), США, Великобритания, Франция\n• Холокост: 6 млн евреев\n• Ядерные бомбы на Хиросиму и Нагасаки\n\nЗакончилась 2 сентября 1945!';
+                    if (lower.match(/(титаник|титаника)/)) return '🚢 Титаник:\n\n• Самый роскошный лайнер своего времени\n• Затонул 15 апреля 1912 при первом рейсе\n• Столкнулся с айсбергом в Атлантике\n• Погибло 1500 человек из 2224\n• "Непотопляемый" корабль\n\nОбломки нашли в 1985 на глубине 3800 м!';
+                    return '📚 История человечества удивительна! О каком периоде или событии хотите узнать: древний мир, средневековье, войны, революции?';
+                }
+
+                // ГЕОГРАФИЯ
+                if (lower.match(/(географи|стран|столиц|континент|материк|океан|гор)/)) {
+                    if (lower.match(/(стран|столиц)/)) return '🌍 Интересные факты о странах:\n\n• Самая большая: Россия (17.1 млн км²)\n• Самая населённая: Индия (~1.4 млрд)\n• Самая маленькая: Ватикан (0.44 км²)\n• Самая богатая (ВВП): США\n\nВсего ~195 стран!';
+                    if (lower.match(/(континент|материк)/)) return '🌍 7 континентов:\n\n1. Азия - самый большой, 4.7 млрд человек\n2. Африка - колыбель человечества\n3. Северная Америка - США, Канада, Мексика\n4. Южная Америка - Амазонка, Анды\n5. Европа - развитые страны, история\n6. Австралия - уникальная природа\n7. Антарктида - ледяной, необитаемый';
+                    if (lower.match(/(океан|море)/)) return '🌊 5 океанов:\n\n• Тихий - самый большой (165 млн км²), самый глубокий\n• Атлантический - соединяет Америку и Европу/Африку\n• Индийский - тёплый, Индия, Африка, Австралия\n• Северный Ледовитый - самый холодный, Арктика\n• Южный - вокруг Антарктиды\n\nОкеаны покрывают 71% Земли!';
+                    return '🌍 География - наука о Земле! Что интересует: страны, столицы, горы, реки, океаны, континенты?';
+                }
+
+                // ХИМИЯ
+                if (lower.match(/(химия|элемент|таблица менделеева|реакци|кислота|щелоч)/)) {
+                    if (lower.match(/(таблица менделеева|периодическая)/)) return '⚗️ Таблица Менделеева (1869):\n\n• Систематизирует химические элементы\n• 118 элементов (92 природных, остальные синтетические)\n• Ряды (периоды) и столбцы (группы)\n• Элементы в группе имеют схожие свойства\n\nПредсказала неоткрытые элементы!';
+                    if (lower.match(/(вода|h2o)/)) return '💧 Вода (H₂O):\n\n• Молекула: 2 атома водорода + 1 атом кислорода\n• Основа жизни на Земле\n• Уникальные свойства: растворитель, поверхностное натяжение\n• 3 состояния: лёд (твёрдое), вода (жидкое), пар (газ)\n• 71% поверхности Земли покрыто водой\n\nБез воды жизнь невозможна!';
+                    return '⚗️ Химия изучает вещества и их превращения! Что интересует: элементы, реакции, органическая химия, эксперименты?';
+                }
+
+                // ЗДОРОВЬЕ
+                if (lower.match(/(здоровь|болезн|витамин|питание|диет|тренировк|спорт)/)) {
+                    if (lower.match(/(витамин)/)) return '🍊 Витамины - важные вещества для здоровья:\n\n• A: зрение, кожа (морковь)\n• B: энергия, нервы (мясо, зерно)\n• C: иммунитет (цитрусы, ягоды)\n• D: кости (солнце, рыба)\n• E: антиоксидант (орехи)\n\nРазнообразное питание = все витамины!';
+                    if (lower.match(/(сон|спать|бессонниц)/)) return '😴 Сон критически важен:\n\n• Взрослым нужно 7-9 часов\n• Во сне: восстановление тела, консолидация памяти\n• Фазы: быстрый (сны) и медленный (глубокий)\n• Недостаток → усталость, болезни, депрессия\n\nСоветы: регулярный режим, темнота, тишина, без гаджетов!';
+                    if (lower.match(/(тренировк|упражнени|фитнес)/)) return '🏋️ Физическая активность:\n\n• Минимум 150 мин умеренной нагрузки в неделю\n• Польза: здоровье сердца, сильные мышцы, настроение\n• Типы: кардио (бег), силовая (веса), гибкость (йога)\n\nРегулярность важнее интенсивности!';
+                    return '💊 Здоровье - это богатство! О чём хотите узнать: питание, сон, тренировки, профилактика болезней? (При проблемах - к врачу!)';
+                }
+
+                return null;
+            };
+
+            // ==================== УМНЫЙ ДЕФОЛТ ====================
+            const generateSmartDefault = (original) => {
+                const responses = [
+                    `Понял ваш вопрос про "${original.slice(0, 60)}". Это интересная тема! Могу рассказать подробнее, если уточните конкретный аспект который интересует.`,
+                    `"${original.slice(0, 60)}" - хороший вопрос! Давайте разберём это вместе. Что именно хотите узнать?`,
+                    `Интересуетесь темой "${original.slice(0, 60)}"? Могу дать развёрнутый ответ, но нужно немного больше деталей. Уточните пожалуйста!`,
+                    `По поводу "${original.slice(0, 60)}" - это обширная тема. Помогу разобраться! Какой конкретно аспект вас интересует?`,
+                    `Отличный вопрос про "${original.slice(0, 60)}"! Чтобы дать точный ответ, уточните что именно хотите узнать.`
+                ];
+                
+                return responses[Math.floor(Math.random() * responses.length)];
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            };
+
+            const renderMessage = (content, image) => {
+                const lines = content.split('\n').map((line, i) => {
+                    if (line.startsWith('• ') || line.startsWith('- ')) {
+                        return <div key={i} style={{ marginLeft: '20px' }}>• {line.substring(2)}</div>;
+                    }
+                    if (line.trim() === '') {
+                        return <br key={i} />;
+                    }
+                    return <p key={i}>{line}</p>;
+                });
+                
+                return (
+                    <>
+                        {image && <img src={image} alt="Attached" className="message-image" />}
+                        {lines}
+                    </>
+                );
+            };
+
+            return (
+                <div className="chat-container">
+                    <div className="header">
+                        <button className="settings-button" onClick={() => setShowSettings(true)}>
+                            ⚙️
+                        </button>
+                        <h1>✨ 🌌 COSMO AI 🚀 ✨</h1>
+                        <p>🌟 Ваш персональный космический интеллект 🌟</p>
+                    </div>
+
+                    {showSettings && (
+                        <div className="settings-modal" onClick={() => setShowSettings(false)}>
+                            <div className="settings-content" onClick={(e) => e.stopPropagation()}>
+                                <div className="settings-header">
+                                    <div className="settings-title">⚙️ Настройки</div>
+                                    <button className="settings-close" onClick={() => setShowSettings(false)}>
+                                        ✕
+                                    </button>
+                                </div>
+
+                                <div className="settings-option" onClick={handleInstallApp}>
+                                    <div className="settings-option-icon">📱</div>
+                                    <div className="settings-option-text">
+                                        <div className="settings-option-title">Установить приложение</div>
+                                        <div className="settings-option-description">
+                                            Скачайте Cosmo AI как приложение на ваше устройство
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="settings-option" onClick={() => {
+                                    setMessages([{
+                                        role: 'assistant',
+                                        content: 'Привет! 🚀 Я Cosmo AI - ваш всезнающий помощник!\n\n💡 Моя база знаний:\n• Математика (любые примеры)\n• Космос (все планеты, звёзды, галактики)\n• История (с древних времен до 2026)\n• Биология (все животные, растения, насекомые)\n• 1000+ популярных игр и советы\n• Программирование\n• 📸 Анализ изображений - загружайте фото!\n• И многое другое!\n\n🌐 Автоматически ищу дополнительную информацию для лучших ответов!\n\nЗадавайте любые вопросы или отправляйте фото! ✨'
+                                    }]);
+                                    setShowSettings(false);
+                                }}>
+                                    <div className="settings-option-icon">🗑️</div>
+                                    <div className="settings-option-text">
+                                        <div className="settings-option-title">Очистить историю</div>
+                                        <div className="settings-option-description">
+                                            Удалить все сообщения из чата
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="messages">
+                        {messages.map((msg, idx) => (
+                            <div key={idx} className={`message ${msg.role}`}>
+                                <div className="avatar">
+                                    {msg.role === 'user' ? '👨‍🚀' : '🤖'}
+                                </div>
+                                <div className="message-content">
+                                    {renderMessage(msg.content, msg.image)}
+                                </div>
+                            </div>
+                        ))}
+                        
+                        {loading && (
+                            <div className="message assistant">
+                                <div className="avatar">🤖</div>
+                                <div className="message-content">
+                                    <div className="loading">
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {error && <div className="error">⚠️ {error}</div>}
+                        
+                        <div ref={messagesEndRef} />
+                    </div>
+
+                    <div className="input-area">
+                        {imagePreview && (
+                            <div className="image-preview-container">
+                                <div className="image-preview">
+                                    <img src={imagePreview} alt="Preview" />
+                                    <div className="image-preview-remove" onClick={removeImage}>
+                                        ✕
+                                    </div>
+                                </div>
+                                <div style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '14px' }}>
+                                    📎 Изображение прикреплено
+                                </div>
+                            </div>
+                        )}
+                        
+                        <div className="input-controls">
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={handleImageSelect}
+                                className="file-input"
+                            />
+                            
+                            <button 
+                                className="upload-button"
+                                onClick={() => fileInputRef.current?.click()}
+                                title="Загрузить фото"
+                            >
+                                📸
+                            </button>
+                            
+                            <div className="input-wrapper">
+                                <input
+                                    type="text"
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyPress={handleKeyPress}
+                                    placeholder="Введите ваше сообщение..."
+                                    disabled={loading}
+                                />
+                            </div>
+                            
+                            <button onClick={sendMessage} disabled={loading || (!input.trim() && !selectedImage)}>
+                                {loading ? '⏳' : '🚀'} Отправить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<AIChat />, document.getElementById('root'));
+    </script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            // Создаём Service Worker динамически
+            const swCode = `
+                const CACHE_NAME = 'cosmo-ai-v1';
+                
+                self.addEventListener('install', (event) => {
+                    console.log('Service Worker installing...');
+                    self.skipWaiting();
+                });
+                
+                self.addEventListener('activate', (event) => {
+                    console.log('Service Worker activating...');
+                    event.waitUntil(self.clients.claim());
+                });
+                
+                self.addEventListener('fetch', (event) => {
+                    // Базовая стратегия кеширования
+                    event.respondWith(
+                        caches.match(event.request)
+                            .then((response) => {
+                                return response || fetch(event.request)
+                                    .then((fetchResponse) => {
+                                        return caches.open(CACHE_NAME)
+                                            .then((cache) => {
+                                                cache.put(event.request, fetchResponse.clone());
+                                                return fetchResponse;
+                                            });
+                                    });
+                            })
+                            .catch(() => {
+                                // Офлайн fallback
+                                return new Response('Офлайн режим', {
+                                    headers: { 'Content-Type': 'text/plain' }
+                                });
+                            })
+                    );
+                });
+            `;
+            
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swURL = URL.createObjectURL(swBlob);
+            
+            navigator.serviceWorker.register(swURL)
+                .then((registration) => {
+                    console.log('✅ Service Worker зарегистрирован:', registration);
+                })
+                .catch((error) => {
+                    console.log('❌ Ошибка регистрации Service Worker:', error);
+                });
+        }
+    </script>
+</body>
+</html>
